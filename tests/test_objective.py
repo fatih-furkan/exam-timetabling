@@ -1,5 +1,7 @@
 """Tests for raw and weighted objective components."""
 
+from dataclasses import replace
+
 import pytest
 
 from core import (
@@ -54,8 +56,21 @@ def test_same_day_preparation_uses_exam_time_to_break_ties():
 
 def test_weekend_days_count_toward_preparation():
     university = cohort((2, 6))
-    schedule = {0: ExamAssignment(16, (0,)), 1: ExamAssignment(28, (0,))}
+    friday = next(slot for slot in university.timeslots if slot.day == 4)
+    monday = next(slot for slot in university.timeslots if slot.day == 7)
+    schedule = {0: ExamAssignment(friday.id, (0,)), 1: ExamAssignment(monday.id, (0,))}
     assert evaluate_schedule(university, schedule, PenaltyWeights()).raw.missing_preparation_days == 1
+
+
+def test_identical_enrollments_contribute_once_per_student():
+    university = cohort((2, 6, 4))
+    university = replace(
+        university,
+        students=(*university.students, Student(1, 0, 1, (2, 0, 1))),
+    )
+    schedule = {0: ExamAssignment(0, (0, 1)), 1: ExamAssignment(1, (0, 1))}
+    result = evaluate_schedule(university, schedule, PenaltyWeights())
+    assert result.raw == PenaltyComponents(2, 4, 6, 2, 0)
 
 
 def test_empty_and_single_exam_partial_schedules():

@@ -2,7 +2,10 @@
 
 from dataclasses import dataclass, field
 from math import isfinite
-from typing import Literal
+from types import MappingProxyType
+from typing import Literal, Mapping
+
+from .models import ExamAssignment
 
 
 @dataclass(frozen=True)
@@ -78,6 +81,7 @@ class SolverConfig:
     minimum_temperature: float = 0.01
     snapshot_interval: int = 0
     weights: PenaltyWeights = field(default_factory=PenaltyWeights)
+    initial_schedule: Mapping[int, ExamAssignment] | None = field(default=None, hash=False)
 
     def __post_init__(self) -> None:
         if self.algorithm not in ("greedy", "hill_climbing", "simulated_annealing"):
@@ -90,3 +94,5 @@ class SolverConfig:
             or not 0 < self.cooling_rate < 1
         ):
             raise ValueError("invalid simulated annealing parameters")
+        if self.initial_schedule is not None:
+            object.__setattr__(self, "initial_schedule", MappingProxyType(dict(self.initial_schedule)))

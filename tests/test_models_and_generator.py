@@ -148,3 +148,16 @@ def test_schedule_copies_and_result_snapshots_are_independent():
     with pytest.raises(TypeError):
         result.schedule[0] = schedule[0]
     assert make_example()[1] == copy
+
+
+def test_solvers_can_share_an_immutable_initial_schedule():
+    _, schedule = make_example()
+    expected = schedule.copy()
+    hill_climbing = SolverConfig(algorithm="hill_climbing", initial_schedule=schedule)
+    annealing = replace(hill_climbing, algorithm="simulated_annealing")
+    schedule.clear()
+    assert hill_climbing.initial_schedule == annealing.initial_schedule == expected
+    working_schedule = dict(annealing.initial_schedule)
+    working_schedule.pop(0)
+    assert annealing.initial_schedule == expected
+    assert SolverConfig().initial_schedule is None

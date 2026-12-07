@@ -1,5 +1,6 @@
 """Fixed university data and the mutable course-to-assignment schedule."""
 
+from collections import Counter
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Mapping
@@ -120,6 +121,9 @@ class University:
     faculty_by_course: Mapping[int, int] = field(init=False, repr=False, compare=False)
     conflicts_by_course: Mapping[int, frozenset[int]] = field(init=False, repr=False, compare=False)
     conflict_weights: Mapping[tuple[int, int], int] = field(init=False, repr=False, compare=False)
+    _enrollment_groups_by_course: Mapping[int, tuple[tuple[int, int], ...]] = field(
+        init=False, repr=False, compare=False
+    )
 
     def __post_init__(self) -> None:
         indexed_names = {
@@ -153,6 +157,7 @@ class University:
             courses_by_cohort.setdefault((course.department_id, course.year), set()).add(course.id)
 
         enrollments: dict[int, list[int]] = {course.id: [] for course in self.courses}
+        enrollment_counts: Counter[tuple[int, ...]] = Counter()
         for student in self.students:
             department_id = student.department_id
             if department_id not in self.departments_by_id:
@@ -165,10 +170,19 @@ class University:
             carryovers = registered - required
             if len(carryovers) > 2 or not carryovers.issubset(previous):
                 raise ValueError(f"invalid previous-year registration for student {student.id}")
+            enrollment_counts[tuple(sorted(registered))] += 1
             for course_id in student.course_ids:
                 enrollments[course_id].append(student.id)
 
         conflicts, weights = build_conflict_graph(self.courses_by_id, self.students)
+        groups_by_course: dict[int, list[tuple[int, int]]] = {
+            course_id: [] for course_id in self.courses_by_id
+        }
+        for group_id, (course_ids, student_count) in enumerate(enrollment_counts.items()):
+            group = (group_id, student_count)
+            for course_id in course_ids:
+                groups_by_course[course_id].append(group)
+
         object.__setattr__(self, "weekday_timeslot_ids", frozenset(
             slot.id for slot in self.timeslots if not slot.is_saturday
         ))
@@ -182,3 +196,6 @@ class University:
         object.__setattr__(self, "faculty_by_course", MappingProxyType(faculty_by_course))
         object.__setattr__(self, "conflicts_by_course", MappingProxyType(conflicts))
         object.__setattr__(self, "conflict_weights", MappingProxyType(weights))
+        object.__setattr__(self, "_enrollment_groups_by_course", MappingProxyType({
+            course_id: tuple(groups) for course_id, groups in groups_by_course.items()
+        }))
