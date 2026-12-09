@@ -10,7 +10,7 @@ from random import Random
 import pytest
 
 from core import ExamAssignment, UniversityConfig, generate_university, validate_schedule
-from instances import STRESS, UNSOLVABLE
+from instances import HARD, STRESS, UNSOLVABLE
 from reference import LEGAL_SLOTS, min_rooms_needed, necessary_condition_failures
 
 ALL = frozenset(LEGAL_SLOTS)
@@ -43,7 +43,7 @@ def test_default_instance_passes_the_necessary_conditions(seed):
 
 
 def test_some_generated_exam_exceeds_the_largest_room():
-    university = generate_university(STRESS["crowded_cohorts"], seed=0)
+    university = generate_university(HARD["crowded_cohorts"], seed=0)
     largest = max(room.capacity for room in university.rooms)
     oversized = [c for c, n in university.student_count_by_course.items() if n > largest]
     assert oversized

@@ -117,7 +117,7 @@ def test_generated_instances_match_reference(name, seed):
 
 
 @pytest.mark.parametrize("seed", range(2))
-@pytest.mark.parametrize("name", ["crowded_cohorts", "large"])
+@pytest.mark.parametrize("name", ["crowded", "large"])
 def test_large_instances_match_reference(name, seed):
     rng = Random(seed)
     university = generate_university(STRESS[name], seed=seed)

@@ -7,9 +7,9 @@ from itertools import combinations
 import pytest
 
 from core import UniversityConfig, generate_university
-from instances import STRESS, UNSOLVABLE
+from instances import HARD, STRESS, UNSOLVABLE
 
-CONFIGS = {**STRESS, **UNSOLVABLE}
+CONFIGS = {**STRESS, **HARD, **UNSOLVABLE}
 SEEDS = range(4)
 
 

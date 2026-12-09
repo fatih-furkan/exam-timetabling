@@ -117,7 +117,7 @@ def test_generated_instances_random_schedules(name, seed):
 
 
 @pytest.mark.parametrize("seed", range(2))
-@pytest.mark.parametrize("name", ["crowded_cohorts", "large"])
+@pytest.mark.parametrize("name", ["crowded", "large"])
 def test_large_instances_random_schedules(name, seed):
     rng = Random(seed)
     university = generate_university(STRESS[name], seed=seed)

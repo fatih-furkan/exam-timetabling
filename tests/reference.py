@@ -191,6 +191,15 @@ def necessary_condition_failures(university, slot_ids) -> list[str]:
             failures.append(f"faculty {faculty} invigilator-slots are insufficient")
     if sum(rooms_by_faculty.values()) > len(capacities) * len(slot_ids):
         failures.append("room-slots are insufficient")
+    seats = Counter()
+    for course in university.courses:
+        seats[departments[course.department_id].faculty_id] += enrollment(university, course.id)
+    largest = sorted(capacities, reverse=True)
+    for faculty, needed in seats.items():
+        if needed > sum(largest[:invigilators[faculty]]) * len(slot_ids):
+            failures.append(f"faculty {faculty} seat-slots are insufficient")
+    if sum(seats.values()) > sum(capacities) * len(slot_ids):
+        failures.append("seat-slots are insufficient")
     for student in university.students:
         if len(student.course_ids) > len(slot_ids):
             failures.append(f"student {student.id} has more exams than slots")
