@@ -28,6 +28,8 @@ print(hc.initial_penalty.total, "->", hc.final_penalty.total)
 
 Arayüz için ara takvim kopyaları gerekiyorsa `snapshot_interval` pozitif verilir (örneğin `snapshot_interval=25`). Ceza geçmişi her durumda `result.history` içindedir.
 
+Karşılaştırmalı deneylerde verilecek parametreler, örnek kod ve okunacak metrikler [Deneyler için kılavuz (Kişi 4)](#deneyler-için-kılavuz-kişi-4) bölümündedir. Yukarıdaki `iterations=5000` yalnızca kısa bir örnektir; deneyler için yeterli değildir.
+
 ## Eklenen dosyalar
 
 | Dosya | Sorumluluk |
@@ -159,34 +161,307 @@ Varsayılan `UniversityConfig` (144 sınav, 1988 öğrenci), üretim seed'i 42, 
 
 Bu ölçüm tek bir örnek ve tek bir seed üzerindedir. Algoritmaların karşılaştırması için birden fazla seed ile ortalama ve standart sapma raporlanmalıdır. Örnekte cezanın büyük kısmı eksik hazırlık günlerinden gelir.
 
-## Açık noktalar
+## Deneyler için kılavuz (Kişi 4)
 
-### `iterations` deneylerde ve arayüzde büyütülmelidir
+Bu bölüm Greedy, Hill Climbing ve Simulated Annealing'i karşılaştırmalı deneylerde nasıl çalıştıracağınızı anlatır. Bütün algoritmalar tek bir fonksiyonla çalışır: `solve(university, config)`. Hangi algoritmanın çalışacağını `config` içindeki `algorithm` alanı belirler.
 
-Varsayılan `iterations=1000` bu problem için çok küçüktür. Yukarıdaki örnekte Hill Climbing 1000 iterasyonda yalnızca 0,17 sn çalışır ve cezayı %2 azaltır (26112 → 25593). 50.000 iterasyon yaklaşık 8 sn sürer ve aşağıdaki ölçümde belirgin şekilde daha iyi sonuç verir. Hill Climbing ile Simulated Annealing'e aynı `iterations` değeri ve aynı `initial_schedule` verilmelidir.
+### Çalıştırma
 
-### Simulated Annealing sıcaklık parametreleri varsayılan kalabilir
+1. Deney kodunu `experiments/` klasörüne bir dosya olarak yazın, örneğin `experiments/karsilastirma.py`.
+2. Proje kökünde şu komutu çalıştırın:
 
-`SolverConfig` içindeki varsayılan sıcaklık değerleri (`initial_temperature=100`, `cooling_rate=0.99`, `minimum_temperature=0.01`) ile sıcaklık yaklaşık 917. iterasyonda en düşük değere iner ve arama bütçe bitene kadar o sıcaklıkta sürer (bkz. tasarım kararı 2). Bu belgenin önceki sürümü, soğuma oranının bütçeye göre `rate = (T_min / T0) ** (1 / (iterations - 1))` ile hesaplanmasını öneriyordu. Aşağıdaki ölçüm bu öneriyi desteklemediği için öneri geri çekildi.
+   ```sh
+   python -m experiments.karsilastirma
+   ```
 
-Ölçüm: yukarıdaki örnek problem ve aynı Greedy başlangıç takvimi (ceza 26112), algoritma seed'leri 0, 1, 2. Bütçeye yayılmış soğuma, hesaplanan oran `SolverConfig.cooling_rate` ile verilerek denendi; kodda değişiklik yapılmadı. Değerler son cezanın ortalaması ± standart sapmasıdır (düşük olan daha iyi).
+   Komutu proje kökünden `-m` ile çalıştırmak, `core` ve `algorithms` paketlerinin bulunmasını sağlar.
+
+Python 3.10 veya üzeri gerekir. Algoritmalar yalnızca standart kütüphaneyi kullanır. Analiz için Pandas veya Plotly kullanırsanız bunları `requirements.txt` dosyasına ekleyin.
+
+### Deneyin adımları
+
+1. **Problem örneğini üretin:** `generate_university(UniversityConfig(...), seed=...)`.
+2. **Başlangıç takvimini üretin:** Greedy'yi bir kez çalıştırın.
+3. **Yerel aramaları çalıştırın:** Hill Climbing ve Simulated Annealing'i aynı başlangıç takvimi, aynı `iterations` değeri ve aynı 10 algoritma seed'iyle (0–9) çalıştırın.
+4. **Raporlayın:** Her algoritma için ortalama ± standart sapma verin.
+
+Farklı problem örnekleri için 1–4. adımları farklı üretim seed'leriyle veya farklı `UniversityConfig` değerleriyle tekrarlayın.
+
+### Verilecek parametreler
+
+**`generate_university(config, seed)`**
+
+| Parametre | Önerilen değer | Açıklama |
+| --- | --- | --- |
+| `seed` (üretim seed'i) | 42. Farklı problem örnekleri için 43, 44, … | Problem verisini belirler. Algoritma seed'inden ayrı tutun. |
+| `config` | `UniversityConfig()` | Varsayılan değerlerle 144 sınav ve yaklaşık 2000 öğrenci üretir. Senaryo parametreleri aşağıdaki tabloda. |
+
+**`UniversityConfig`: senaryo parametreleri**
+
+Sınav sayısı = `faculty_count × departments_per_faculty × courses_per_year × 4`. Her bölümün 4 sınıfı vardır.
+
+| Senaryo | Alan | Varsayılan |
+| --- | --- | --- |
+| Problem büyüklüğü | `faculty_count`, `departments_per_faculty`, `courses_per_year` | 3, 2, 6 |
+| Öğrenci sayısı | `students_per_year`: her sınıf için alt ve üst sınır | (25, 120) |
+| Derslik yoğunluğu | `room_capacities`: her dersliğin kapasitesi | (30, 30, 45, 45, 60, 80, 100, 120) |
+| Gözetmen yoğunluğu | `invigilators_per_faculty`: fakülte başına alt ve üst sınır | (3, 5) |
+| Alttan ders alma oranı | `carryover_probability` | 0.15 |
+| Alttan alınan ders sayısı | `carryover_course_count` | (1, 2) |
+
+Kaynaklar azaldıkça Greedy geçerli bir takvim bulamayabilir. Bu durumda `success=False` döner. Bu sonuç başarı oranı metriğine girer.
+
+**`SolverConfig`**
+
+| Parametre | Greedy | Hill Climbing | Simulated Annealing | Açıklama |
+| --- | --- | --- | --- | --- |
+| `algorithm` | `"greedy"` | `"hill_climbing"` | `"simulated_annealing"` | |
+| `seed` | 0 | 0–9 | 0–9 | Algoritma seed'i. Aynı seed ve parametrelerle sonuç aynıdır. |
+| `iterations` | — | 500.000 | 500.000 | Ana deney değeri. Hızlı deneme için 50.000. Varsayılan 1000 çok küçüktür, kullanmayın. |
+| `initial_schedule` | — | `greedy.schedule` | `greedy.schedule` | İki yöntem de aynı takvimle başlamalıdır. Verilmezse her çalıştırma kendi Greedy takvimini üretir ve karşılaştırma bozulur. |
+| `initial_temperature`, `minimum_temperature`, `cooling_rate` | — | — | Aşağıdaki tablo | |
+| `weights` | Varsayılan | Varsayılan | Varsayılan | Ağırlık deneyi yapacaksanız bütün algoritmalara aynı ağırlıkları verin. |
+| `snapshot_interval` | 0 | 0 | 0 | Takvim kopyalarını yalnızca arayüz kullanır. Deneylerde kapalı kalması belleği korur. |
+| `greedy_attempts` | Varsayılan (20) | — | — | Cumartesi açılmadan önceki hafta içi deneme sayısı. |
+
+**Simulated Annealing için iki ayar.** İkisini de ayrı birer algoritma olarak raporlamanızı öneririz. `N`, `iterations` değeridir.
+
+| Ayar | `initial_temperature` | `minimum_temperature` | `cooling_rate` |
+| --- | --- | --- | --- |
+| SA, varsayılan | 100 (varsayılan) | 0.01 (varsayılan) | 0.99 (varsayılan) |
+| SA, yayılmış soğuma | 468 | 0.2 | `(0.2 / 468) ** (1 / (N - 1))` |
+
+- **Varsayılan ayar:** Sıcaklık yaklaşık 918. iterasyonda en düşük değere iner. Kalan iterasyonlarda SA, cezayı değiştirmeyen komşuları da kabul eden bir Hill Climbing gibi davranır.
+- **Yayılmış soğuma:** Sıcaklık bütçenin sonunda en düşük değere iner. Ders kitaplarında anlatılan SA davranışı budur.
+- 468 değeri varsayılan problem (üretim seed'i 42) için seçildi. Başka problem örneklerinde aynı değeri kullanın ve bunu raporda sınırlılık olarak belirtin.
+- Gerekçeler için [Simulated Annealing ölçümleri](#simulated-annealing-ölçümleri) bölümüne bakın.
+
+### Neden 500.000 iterasyon
+
+- **50.000'den 500.000'e geçmenin etkisi:** Bütün yerel arama yöntemleri 1100–1250 puan daha iyileşir. Yöntemler arasındaki farklar ise 200 puanın altında kalır.
+- **Yöntemler 500.000'de de durmuyor:** Cezalar hâlâ iyileşmektedir.
+- **Daha küçük bütçeler yanıltır:** Yöntem farkları yerine bütçe etkisi ölçülür.
+
+Bir koşunun süresi:
+- 50.000 iterasyon tek süreçte yaklaşık 8 sn sürer.
+- 500.000 iterasyon, 8 koşu paralel çalışırken yaklaşık 155 sn sürmüştür. Tek süreçteki süresi ölçülmedi; yaklaşık 80 sn tahmin ediyoruz.
+- 3 yerel arama ayarı × 10 seed = 30 koşu, tek süreçte yaklaşık 40 dakika sürer.
+
+Önce 50.000 iterasyonla kodunuzun çalıştığını doğrulayın.
+
+### Örnek kod
+
+```python
+from statistics import mean, stdev
+
+from algorithms import solve
+from core import SolverConfig, UniversityConfig, generate_university
+
+N = 500_000                # hızlı deneme için 50_000
+SEEDS = range(10)          # algoritma seed'leri
+
+university = generate_university(UniversityConfig(), seed=42)    # üretim seed'i
+
+greedy = solve(university, SolverConfig(algorithm="greedy", seed=0))
+if not greedy.success:
+    raise SystemExit(greedy.message)    # arama başarısızlığı; ceza raporlanmaz
+start = greedy.schedule
+
+configs = {
+    "Hill Climbing": lambda s: SolverConfig(
+        algorithm="hill_climbing", seed=s, iterations=N, initial_schedule=start),
+    "SA (varsayılan)": lambda s: SolverConfig(
+        algorithm="simulated_annealing", seed=s, iterations=N, initial_schedule=start),
+    "SA (yayılmış soğuma)": lambda s: SolverConfig(
+        algorithm="simulated_annealing", seed=s, iterations=N, initial_schedule=start,
+        initial_temperature=468, minimum_temperature=0.2,
+        cooling_rate=(0.2 / 468) ** (1 / (N - 1))),
+}
+
+rows = [{
+    "algoritma": "Greedy", "seed": 0, "basarili": True,
+    "ceza": greedy.final_penalty.total, "sure_sn": greedy.elapsed_seconds,
+    "incelenen_aday": greedy.evaluated_solutions, "reddedilen_oran": None,
+}]
+for name, make_config in configs.items():
+    for seed in SEEDS:
+        result = solve(university, make_config(seed))
+        rows.append({
+            "algoritma": name,
+            "seed": seed,
+            "basarili": result.success,
+            "ceza": result.final_penalty.total if result.success else None,
+            "sure_sn": result.elapsed_seconds,
+            "incelenen_aday": result.evaluated_solutions,
+            "reddedilen_oran": 1 - result.evaluated_solutions / N,
+        })
+    cezalar = [r["ceza"] for r in rows if r["algoritma"] == name and r["basarili"]]
+    print(f"{name}: {mean(cezalar):.0f} ± {stdev(cezalar):.0f}")
+```
+
+`rows` listesi doğrudan `pandas.DataFrame(rows)` ile tabloya çevrilebilir.
+
+### Sonuçtan okunacak metrikler
+
+`solve` bir `OptimizationResult` döndürür. Alanların tam tanımı [core API sözleşmesindedir](core-api.md).
+
+| Metrik | Nasıl okunur |
+| --- | --- |
+| Başarı | `result.success`. `False` ise takvim ve ceza yoktur. Arama başarısızlığı olarak sayın. Bu sonuç, problemin çözümsüz olduğunu göstermez. |
+| Toplam ceza | `result.final_penalty.total` |
+| Başlangıç cezası | `result.initial_penalty.total` |
+| Bileşen cezaları | Ağırlıklı değerler `result.final_penalty.weighted.<bileşen>`, ağırlıksız sayımlar `result.final_penalty.raw.<bileşen>` |
+| Çalışma süresi | `result.elapsed_seconds` |
+| İncelenen aday sayısı | `result.evaluated_solutions`. Yalnızca hard constraint'leri geçen ve cezası hesaplanan adayları sayar. |
+| Reddedilen komşu oranı | `1 - result.evaluated_solutions / iterations`. Yalnızca `initial_schedule` verildiğinde doğrudur; verilmezse Greedy'nin adayları da sayıya girer. |
+| Yakınsama grafiği | `result.history`. Her adımda `iteration`, `current_penalty` ve `best_penalty` vardır. 0. adım başlangıç takvimidir. |
+| Öğrenci ve sınav başına ceza | `total / len(university.students)` ve `total / len(university.courses)` |
+| Cumartesi sınav sayısı | `result.final_penalty.raw.saturday_exams` |
+| Bölünen sınav sayısı | `sum(len(a.room_ids) > 1 for a in result.schedule.values())` |
+| İlave derslik sayısı | `sum(len(a.room_ids) - 1 for a in result.schedule.values())` |
+| Kapasite kullanım oranı | Öğrenci toplamı `sum(university.student_count_by_course[c] for c in result.schedule)`, kapasite toplamı `sum(university.rooms_by_id[r].capacity for a in result.schedule.values() for r in a.room_ids)`. Oran = öğrenci toplamı / kapasite toplamı. |
+
+Ağırlıksız bileşenlerin anlamı:
+
+| Bileşen | Ağırlıksız değer |
+| --- | --- |
+| `same_day_pairs` | Bir öğrencinin aynı gün girdiği sınav çiftleri, bütün öğrenciler üzerinden toplanmış. Aynı gün 3 sınava giren öğrenci 3 çift sayılır. |
+| `excess_daily_credits` | Günlük 6 kredi sınırını aşan kredi, bütün öğrenciler üzerinden toplanmış. |
+| `missing_preparation_days` | Krediye göre istenen hazırlık süresinden eksik kalan günler, bütün öğrenciler üzerinden toplanmış. |
+| `squared_room_split` | Her sınav için (derslik sayısı − 1)², bütün sınavlar üzerinden toplanmış. |
+| `saturday_exams` | Cumartesi yapılan sınav sayısı. |
+
+Şartnamedeki diğer metrikler `result.schedule` ve `university` üzerinden hesaplanmalıdır. Bunlar aynı gün birden fazla sınava giren öğrenci sayısı ve ortalama sınav aralığıdır. Model alanları [core API sözleşmesindedir](core-api.md).
+
+### Adil karşılaştırma kuralları
+
+- Karşılaştırılan algoritmalara aynı problem örneğini, aynı başlangıç takvimini, aynı `iterations` değerini, aynı seed listesini ve aynı ağırlıkları verin.
+- Ortalamayı ve örneklem standart sapmasını (`statistics.stdev`) raporlayın.
+- Başarısız koşuları ceza ortalamasına katmayın. Bunları başarı oranı olarak ayrıca raporlayın.
+- Greedy'nin ilk denemesi deterministiktir. İlk deneme başarılı olursa sonuç algoritma seed'inden etkilenmez. Greedy'nin değişkenliği ancak farklı problem örnekleriyle görülür.
+- Greedy'nin cezası nihai kalite olarak raporlanabilir. Greedy'nin `history` alanındaki ara değerler ise kısmi takvim cezasıdır ve nihai kalite değildir.
+
+## Simulated Annealing ölçümleri
+
+Bu bölüm Simulated Annealing'in sıcaklık ayarlarının etkisini ölçen dört deneyi ve sonuçlarını özetler.
+
+### Kavramlar
+
+- **Delta:** Bir komşu takvime geçince toplam cezada oluşacak değişim. Negatifse ceza azalır, sıfırsa değişmez, pozitifse artar.
+- **Yan hareket:** Cezayı değiştirmeyen (delta = 0) bir komşuya geçmek.
+- **T0, T_min, soğuma oranı:** Başlangıç sıcaklığı (`initial_temperature`), en düşük sıcaklık (`minimum_temperature`) ve her iterasyonda sıcaklığın çarpıldığı oran (`cooling_rate`). Sıcaklık T iken cezayı artıran bir komşu `exp(-delta / T)` olasılığıyla kabul edilir.
+- **Standart hata:** İki ortalama arasındaki farkın ne kadar güvenilir olduğunu gösterir. Fark, standart hatanın yaklaşık 2 katından büyükse anlamlı kabul edilir.
+
+### Özet
+
+- Varsayılan ayarlarla SA'nın Hill Climbing'e üstünlüğü büyük ölçüde **yan hareketlerden** gelir, kötüleşmelerin kabul edilmesinden gelmez.
+- T0'ı ceza farklarının ölçeğine göre seçmek veya T_min'i yükseltmek, 50.000 iterasyonda sonucu iyileştirmez.
+- Soğuma bütün bütçeye yayıldığında SA ders kitabındaki gibi davranır: önce yüksek sıcaklıkta serbestçe dolaşır, sonra yavaşça soğur. Ancak 500.000 iterasyonda yan hareketleri kabul eden Hill Climbing'i geçmez.
+- Bu sonuç bir uygulama hatasına işaret etmez. Gerekçesi aşağıdaki [Yorum](#yorum) bölümündedir.
+
+### Ölçüm düzeni
+
+- **Problem:** Varsayılan `UniversityConfig` (144 sınav), üretim seed'i 42.
+- **Başlangıç takvimi:** Bütün koşularda aynı Greedy takvimi (algoritma seed'i 0, ceza 26112).
+- **Seed'ler:** Algoritma seed'leri 0–9.
+- **Değerler:** Bulunan en iyi cezanın ortalaması ± örneklem standart sapması. Düşük değer daha iyidir.
+- **Yeniden üretme:** Bütün SA varyantları, `SolverConfig` içindeki sıcaklık parametreleri değiştirilerek `solve()` ile yeniden üretilebilir.
+- **"HC, yan hareketli" varyantı projede bulunmaz.** Hill Climbing'in kabul kuralı, cezayı değiştirmeyen komşuları da (`delta <= 0`) kabul edecek şekilde değiştirilerek ölçüldü. Bu varyant yalnızca SA'nın davranışını açıklamak için ölçüldü ve `solve()` ile çalıştırılamaz. Projedeki Hill Climbing yalnızca cezayı azaltan komşuları (`delta < 0`) kabul eder.
+
+### 1. Yan hareketlerin etkisi (50.000 iterasyon)
+
+**Yöntem:** Projedeki Hill Climbing, yan hareketli Hill Climbing ve varsayılan ayarlı SA karşılaştırıldı. SA'nın kabul ettiği adımlar türlerine göre sayıldı.
 
 | Varyant | 5.000 iterasyon | 50.000 iterasyon |
 | --- | --- | --- |
-| Hill Climbing | 24012 ± 801 | 21271 ± 180 |
-| **Simulated Annealing, varsayılan değerler** | 24543 ± 564 | **20634 ± 240** |
-| SA, bütçeye yayılmış soğuma, T0=10 | 24481 ± 333 | 21160 ± 552 |
-| SA, bütçeye yayılmış soğuma, T0=100 | 24759 ± 776 | 21971 ± 379 |
-| SA, bütçeye yayılmış soğuma, T0=500 | 24750 ± 261 | 21694 ± 193 |
+| Hill Climbing (`delta < 0`, projedeki) | 24010 ± 611 | 21372 ± 281 |
+| HC, yan hareketli (`delta <= 0`) | 24003 ± 514 | 21068 ± 378 |
+| SA, varsayılan ayarlar | 24373 ± 396 | 20992 ± 401 |
 
-- 5.000 iterasyonda farklar standart sapmaların içindedir; bu bütçede net bir kazanan yoktur.
-- 50.000 iterasyonda varsayılan değerlerle Simulated Annealing en iyi sonucu verir ve Hill Climbing'den yaklaşık %3 daha düşük ceza bulur. Bütçeye yayılmış soğuma her başlangıç sıcaklığında daha kötüdür; T0=100 ve T0=500'de Hill Climbing'in de gerisinde kalır.
-- Olası açıklama: Bütçeye yayılmış soğumada sıcaklık bütçenin yarısında hâlâ yaklaşık `√(T0 × T_min)` düzeyindedir (T0=100 için 1). Küçük kötüleşmeler uzun süre kabul edilir ve arama bütçe bitmeden iyi bir noktaya yerleşemez. Varsayılan değerlerle ise kısa bir keşif aşamasından sonra uzun bir iyileştirme aşaması gelir.
-- **Varsayılan değerlerle SA, Hill Climbing'e benzer ama aynı değildir.** En düşük sıcaklıkta kötüleşmeleri fiilen reddeder, ancak cezayı değiştirmeyen komşuları (`delta = 0`) kabul eder. Bunlar ders notlarındaki "yan hareketler"dir. Hill Climbing ise yalnızca `delta < 0` olan komşuları kabul eder. 50.000 iterasyondaki farkın nedeni bu olabilir; bu hipotez test edilmedi.
-- Sınırlılıklar: tek problem örneği, tek başlangıç takvimi, 3 seed ve 2 bütçe. Çok daha büyük bütçelerde (örneğin 500.000 iterasyon) bütçeye yayılmış soğuma farklı sonuç verebilir; denenmedi.
+**Sonuç:**
+- 50.000 iterasyonda SA, Hill Climbing'den 380 puan (%1,8) daha iyidir. Bu farkın yaklaşık 300 puanı yalnızca yan hareketlerden gelir (yaklaşık 2 standart hata).
+- Yan hareketli HC ile SA arasındaki 76 puanlık fark anlamlı değildir (yaklaşık 0,4 standart hata).
+- SA bir koşuda ortalama yalnızca 31 kötüleşme kabul eder ve bunların hepsi ilk 918 iterasyondadır. Sonraki iterasyonlarda kabul edilen 2191 adımın tamamı yan harekettir.
 
-Sıcaklık parametreleri yine de `SolverConfig` üzerinden değiştirilebilir. Deneylerde parametre duyarlılığı incelenecekse yukarıdaki tablo bir başlangıç noktası olarak kullanılabilir.
+### 2. Ceza farklarının dağılımı ve T0 seçimi
 
-### Diğer
+**Yöntem:** Başlangıç takviminin 5000 geçerli rastgele komşusu üretildi ve her birinin deltası hesaplandı. Ardından cezayı artıran komşuların ortalama %80'ini ve %50'sini kabul ettiren sıcaklıklar bulundu. Literatürde başlangıç sıcaklığı için bu aralık önerilir.
 
-- Yukarıdaki ölçümde üretilen komşuların yaklaşık %52'si hard constraint ihlali nedeniyle reddedilmiştir. Bu oran deney metriği olarak raporlanabilir.
+**Dağılım:**
+- Komşu denemelerinin yalnızca %48,6'sı hard constraint'leri geçti.
+- Geçerli komşuların %2,1'i cezayı azaltır, %7,2'si değiştirmez, %90,7'si artırır.
+- Cezayı artıran komşuların deltaları iki uca ayrılır: ya çok küçük (1–4 puan) ya da yüzlerce puan.
+
+| | %10'luk dilim | %25'lik dilim | Medyan | Ortalama | %90'lık dilim | En büyük |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pozitif delta | 1 | 4 | 354 | 743 | 2074 | 5121 |
+
+Arama ilerledikçe dağılım benzer kalır. Yan hareketli HC'nin 50.000 iterasyon sonundaki takviminde iyileştiren komşu oranı %0,18'e düşer ve pozitif deltaların medyanı 532'dir.
+
+**Sıcaklıklar:**
+- T0 = 100'de cezayı artıran komşuların ortalama %35'i kabul edilir. Bunların neredeyse tamamı 1–4 puanlık küçük kötüleşmelerdir.
+- T = 0,01'de en küçük kötüleşme (delta = 1) bile fiilen reddedilir.
+- %80 kabul için T0 = 2772, %50 kabul için T0 = 468 gerekir.
+
+**T0 = 2772 ile 50.000 iterasyon:**
+
+| Varyant | 5.000 iterasyon | 50.000 iterasyon |
+| --- | --- | --- |
+| SA, T0=2772, oran 0,99, T_min=0,01 | 25425 ± 243 | 21405 ± 363 |
+| SA, T0=2772 → 0,01, soğuma bütçeye yayılmış | 26112 ± 0 | 21918 ± 464 |
+
+**Sonuç:** Yüksek T0 iki varyantta da sonucu kötüleştirir. Yayılmış soğumada arama ilk 5000 iterasyonda başlangıç cezasının altına hiç inemez.
+
+### 3. En düşük sıcaklığın etkisi (50.000 iterasyon)
+
+**Yöntem:** T0 = 100 ve oran 0,99 sabit tutuldu, T_min değiştirildi. Daha yüksek T_min, küçük kötüleşmelerin arama boyunca kabul edilmesini sağlar.
+
+| Varyant | Sıcaklığın T_min'e indiği iterasyon | 5.000 iterasyon | 50.000 iterasyon |
+| --- | --- | --- | --- |
+| T_min=0,01 (varsayılan, 1. ölçümden) | 918 | 24373 ± 396 | 20992 ± 401 |
+| T_min=0,5 | 529 | 24314 ± 443 | 21176 ± 289 |
+| T_min=1 | 460 | 24358 ± 301 | 21157 ± 440 |
+| T_min=2 | 391 | 24582 ± 387 | 21484 ± 475 |
+| T_min=5 | 300 | 24202 ± 300 | 21483 ± 575 |
+| Sabit T=1 (T0 = T_min = 1) | 1 | 24414 ± 278 | 21142 ± 340 |
+
+**Sonuç:**
+- Hiçbir T_min değeri varsayılandan iyi değildir. T_min 2–5 iken sonuç Hill Climbing düzeyine geriler.
+- T_min=1'de bir koşuda yaklaşık 660 küçük kötüleşme kabul edilir. Ancak arama sonundaki ceza, bulunan en iyi cezayla neredeyse aynıdır (21161 ve 21157). Arama aynı yerel optimumun çevresinde inip çıkar, oradan uzaklaşamaz.
+- Sabit T=1 ile soğuyan SA aynı sonucu verir. Başlangıçtaki yüksek sıcaklık aşamasının görünür bir katkısı yoktur.
+
+### 4. Bütçeye yayılmış soğuma (500.000 iterasyon)
+
+**Yöntem:** Soğuma oranı, sıcaklık tam olarak bütçenin sonunda T_son'a inecek şekilde hesaplandı: `cooling_rate = (T_son / T0) ** (1 / (N - 1))`. T_son = 0,2 seçildi; bu sıcaklıkta delta = 1 olan bir kötüleşmenin kabul olasılığı yaklaşık %0,7'dir. Yayılmış soğumalı varyantlarda ara sütunlar ayrı bir bütçenin sonucu değil, aynı koşunun ara durumudur.
+
+| Varyant | 50.000 | 100.000 | 250.000 | 500.000 |
+| --- | --- | --- | --- | --- |
+| HC, yan hareketli | 21068 ± 378 | 20367 ± 326 | 19950 ± 184 | **19817 ± 181** |
+| SA, varsayılan ayarlar | 20992 ± 401 | 20406 ± 248 | 20088 ± 283 | 19946 ± 286 |
+| SA, T0=2772 → 0,2, yayılmış | 26112 ± 0 | 26112 ± 0 | 21585 ± 313 | 20008 ± 138 |
+| SA, T0=468 → 0,2, yayılmış | 26112 ± 0 | 25579 ± 282 | 20653 ± 248 | 19922 ± 184 |
+
+**Sonuç:**
+- Yayılmış soğumada mevcut ceza önce yükselir: T0=2772'de 58.000'e, T0=468'de 36.000'e kadar çıkar. Sonra sıcaklık düştükçe iner. Son iyileşmeler ortalama 495.000. iterasyon civarında, T ≈ 0,22'de bulunur.
+- Arama, başlangıç cezasına T0=468'de yaklaşık 100.000. iterasyonda, T0=2772'de 175.000–200.000. iterasyonlar arasında geri döner. Yüksek sıcaklık aşaması Greedy'nin kurduğu yapıyı bozar ve bütçenin önemli bir kısmını tüketir.
+- 500.000 iterasyonda T0=468 ile SA, yan hareketli HC'den 105 puan geridedir. Bu fark anlamlı değildir (yaklaşık 1,3 standart hata).
+- T0=2772 ile fark 191 puandır ve anlamlıdır (yaklaşık 2,6 standart hata). Bu durumda HC daha iyidir.
+- Bütün yöntemler 50.000'den 500.000'e geçerken 1100–1250 puan iyileşir. Bu etki, yöntemler arasındaki farklardan çok daha büyüktür.
+
+### Yorum
+
+- **Uygulama hatası belirtisi yok.** SA'nın sınırlı bir bütçede Hill Climbing'i geçmemesi beklenebilir bir durumdur. SA'nın en iyi çözümü bulma garantisi yalnızca çok uzun aramalar ve çok yavaş soğuma için geçerlidir. Ölçümlerde SA, düşük sıcaklıkta yan hareketli HC ile aynı düzeye iner ve son iyileşmeler beklendiği gibi en düşük sıcaklığa yakın bulunur.
+- **Ceza farklarının iki uca ayrılması, iki tür sıcaklığı da etkisiz bırakır.** Yüzlerce puanlık kötüleşmeleri kabul edecek kadar yüksek bir sıcaklık, aramayı rastgele yürüyüşe çevirir. Yalnızca 1–4 puanlık kötüleşmeleri kabul eden düşük bir sıcaklık ise yerel optimumdan çıkmaya yetmez.
+- **Yan hareketler etkilidir.** Geçerli komşuların yaklaşık %7–8'i cezayı değiştirmez. Bu komşular üzerinden ilerlemek, aramanın yerel optimumdan çıkmasını sağlar.
+
+### Sınırlılıklar
+
+- Tek problem örneği ve tek başlangıç takvimi kullanıldı.
+- 500.000 iterasyonda bütün yöntemler hâlâ iyileşiyordu; yakınsama gözlenmedi.
+
+## Açık noktalar
+
+- **Komşuluk yapısı (test edilmemiş hipotez):** SA'nın sonucunu sınırlayan etken kabul kuralı değil, komşuluk yapısı olabilir. Sınav takvimi literatüründe SA'nın iyi sonuç verdiği çalışmalar genellikle Kempe zinciri komşuluğu kullanır (örneğin Thompson ve Dowsland, 1998). Bu komşulukta iki oturum arasında, çakışma grafiğinde birbirine bağlı bir sınav grubu birlikte yer değiştirir ve öğrenci çakışması oluşmaz.
+- **Denenmemiş ayar:** T0 = 10–100 ile bütçeye yayılmış soğuma 500.000 iterasyonda denenmedi. Daha önceki 3 seed'lik bir ölçümde T0=10 ile yayılmış soğuma, 50.000 iterasyonda 21160 ± 552 vermişti.
+- **Ölçülmemiş yöntem:** Projedeki Hill Climbing (`delta < 0`) 500.000 iterasyonda ölçülmedi. Kılavuzdaki ana deney bu boşluğu kapatır.
+- **Reddedilen komşular:** Üretilen komşuların yaklaşık %51–52'si hard constraint ihlali nedeniyle reddedilir. Bu oran deney metriği olarak raporlanabilir.
