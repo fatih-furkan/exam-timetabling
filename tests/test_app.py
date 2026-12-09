@@ -97,11 +97,29 @@ def test_comparison_runs_three_algorithms_from_one_start():
     app.button(key="compare").click()
     app.run()
     assert not app.exception
-    request, results = app.session_state["comparison"]
+    _, runs = app.session_state["comparison"]
+    assert len(runs) == 1
+    results = runs[0].results
     assert set(results) == {"greedy", "hill_climbing", "simulated_annealing"}
     start = results["greedy"].final_penalty.total
     assert results["hill_climbing"].initial_penalty.total == start
     assert results["simulated_annealing"].initial_penalty.total == start
+
+
+def test_comparison_over_several_seeds():
+    app = launch("petite", iterations=150)
+    app.number_input(key="compare_seeds").set_value(4)
+    app.button(key="compare").click()
+    app.run()
+    assert not app.exception
+    _, runs = app.session_state["comparison"]
+    assert [run.seed for run in runs] == [0, 1, 2, 3]
+    for run in runs:
+        start = run.results["greedy"].final_penalty.total
+        for algorithm in ("hill_climbing", "simulated_annealing"):
+            assert run.results[algorithm].initial_penalty.total == start
+            assert run.results[algorithm].final_penalty.total <= start
+    assert any("Sur 4 graines" in (m.value or "") for m in app.markdown)
 
 
 def test_day_label_matches_the_core_calendar():
