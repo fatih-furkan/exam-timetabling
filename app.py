@@ -3,7 +3,9 @@
 import streamlit as st
 
 from core import PenaltyWeights
-from ui import calendar, charts, comparison, configuration, graph, resources, rules, state, summary, theme
+from ui import (
+    calendar, charts, comparison, configuration, game, graph, resources, rules, state, summary, theme,
+)
 
 st.set_page_config(page_title="Planification des examens", page_icon="📘", layout="wide")
 theme.apply()
@@ -22,8 +24,8 @@ if outcome is None:
 
 summary.render(outcome)
 
-tabs = st.tabs(["Calendrier", "Graphe de conflits", "Optimisation", "Ressources", "Comparaison",
-                "Règles du problème"])
+tabs = st.tabs(["Calendrier", "Graphe de conflits", "Optimisation", "À vous de jouer", "Ressources",
+                "Comparaison", "Règles du problème"])
 with tabs[0]:
     calendar.render(outcome)
 with tabs[1]:
@@ -31,8 +33,10 @@ with tabs[1]:
 with tabs[2]:
     charts.render(outcome)
 with tabs[3]:
-    resources.render(outcome)
+    game.render(outcome)
 with tabs[4]:
-    comparison.render(outcome)
+    resources.render(outcome)
 with tabs[5]:
+    comparison.render(outcome)
+with tabs[6]:
     rules.render(outcome.request.solver_config.weights)

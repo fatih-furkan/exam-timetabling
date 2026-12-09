@@ -11,8 +11,8 @@ from ui.labels import day_label, fr_number, fr_percent, solver_message  # noqa: 
 from ui.state import OUTCOME_KEY  # noqa: E402
 
 APP = "../app.py"  # relative to this file, as AppTest.from_file expects
-TABS = ["Calendrier", "Graphe de conflits", "Optimisation", "Ressources", "Comparaison",
-        "Règles du problème"]
+TABS = ["Calendrier", "Graphe de conflits", "Optimisation", "À vous de jouer", "Ressources",
+        "Comparaison", "Règles du problème"]
 
 
 def launch(scenario: str = "petite", algorithm: str = "simulated_annealing", iterations: int = 300) -> AppTest:
@@ -120,6 +120,56 @@ def test_comparison_over_several_seeds():
             assert run.results[algorithm].initial_penalty.total == start
             assert run.results[algorithm].final_penalty.total <= start
     assert any("Sur 4 graines" in (m.value or "") for m in app.markdown)
+
+
+def test_game_moves_follow_the_rules_and_can_be_undone():
+    from core import evaluate_schedule, validate_schedule
+
+    app = launch("petite", iterations=300)
+    outcome = app.session_state[OUTCOME_KEY]
+    game = app.session_state["game"]
+    weights = outcome.request.solver_config.weights
+    start = game.start
+    assert game.target == outcome.result.final_penalty.total
+    for _ in range(3):
+        app.button(key="game_move").click()
+        app.run()
+        assert not app.exception
+    game = app.session_state["game"]
+    assert len(game.moves) == 3
+    assert validate_schedule(outcome.university, game.schedule, require_complete=True,
+                             allowed_timeslot_ids=game.allowed).is_valid
+    assert game.allowed == outcome.university.weekday_timeslot_ids
+    assert game.penalty == pytest.approx(evaluate_schedule(outcome.university, game.schedule, weights).total)
+    app.button(key="game_undo").click()
+    app.run()
+    assert len(app.session_state["game"].moves) == 2
+    app.button(key="game_reset").click()
+    app.run()
+    assert not app.session_state["game"].moves
+    assert app.session_state["game"].penalty == start
+
+
+def test_game_options_explain_closed_sessions():
+    from core import generate_university
+    from ui.configuration import SCENARIOS
+    from ui.game import options_for
+
+    from algorithms import solve
+    from core import SolverConfig
+
+    university = generate_university(SCENARIOS["petite"].university, 42)
+    schedule = dict(solve(university, SolverConfig()).schedule)
+    course_id = next(iter(schedule))
+    options = options_for(university, schedule, course_id, SolverConfig().weights)
+    assert len(options) == len(university.timeslots)
+    assert sum(o.reason == "Créneau actuel" for o in options) == 1
+    assert any(o.reason.startswith("Étudiants en commun") for o in options)
+    assert all((o.delta is None) == (o.rooms is None) for o in options)
+    weekday = options_for(university, schedule, course_id, SolverConfig().weights,
+                          university.weekday_timeslot_ids)
+    saturday = [o for o in weekday if university.timeslots_by_id[o.slot_id].is_saturday]
+    assert saturday and all(o.delta is None and o.reason.startswith("Samedi") for o in saturday)
 
 
 def test_day_label_matches_the_core_calendar():
