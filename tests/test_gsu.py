@@ -22,7 +22,7 @@ def test_gsu_catalog_resources_and_enrollment_are_reproducible():
     assert all(30 <= size <= 47 for size in cohorts.values())
     rooms = {room.name: room.capacity for room in university.rooms}
     assert set(rooms) == {
-        *(f"I{n}" for n in range(100, 121)), *(f"I{n}" for n in range(200, 221)),
+        *(f"I{n}" for n in range(100, 116)), *(f"I{n}" for n in range(200, 216)),
         *(f"H{n}" for n in range(200, 211)), *(f"H{n}" for n in range(300, 311)),
         "H400", "H401", "H402", "H403", "H404", "G101", "G102", "G201", "G202",
     }

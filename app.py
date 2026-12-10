@@ -24,19 +24,32 @@ if outcome is None:
 
 summary.render(outcome)
 
-tabs = st.tabs(["Calendrier", "Graphe de conflits", "Optimisation", "À vous de jouer", "Ressources",
-                "Comparaison", "Règles du problème"])
-with tabs[0]:
-    calendar.render(outcome)
-with tabs[1]:
-    graph.render(outcome)
-with tabs[2]:
-    charts.render(outcome)
-with tabs[3]:
-    game.render(outcome)
-with tabs[4]:
-    resources.render(outcome)
-with tabs[5]:
-    comparison.render(outcome)
-with tabs[6]:
-    rules.render(outcome.request.solver_config.weights)
+
+@st.fragment
+def render_results(outcome: state.RunOutcome) -> None:
+    panels = (
+        ("Calendrier", lambda: calendar.render(outcome), ("cal_",)),
+        ("Graphe de conflits", lambda: graph.render(outcome), ("graph_",)),
+        ("Optimisation", lambda: charts.render(outcome), ("replay_",)),
+        ("À vous de jouer", lambda: game.render(outcome), ("game_exam", "game_slot_")),
+        ("Ressources", lambda: resources.render(outcome), ()),
+        ("Comparaison", lambda: comparison.render(outcome), ("compare_seeds",)),
+        ("Règles du problème", lambda: rules.render(outcome.request.solver_config.weights), ()),
+    )
+    tabs = st.tabs([label for label, _, _ in panels], key="result_tab", on_change="rerun")
+
+    # Streamlit normally discards widget values when their widgets are not rendered.
+    inactive_prefixes = tuple(prefix for tab, (_, _, prefixes) in zip(tabs, panels)
+                              if not tab.open for prefix in prefixes)
+    for key in list(st.session_state):
+        if key.startswith(inactive_prefixes):
+            st.session_state[key] = st.session_state[key]
+
+    for tab, (_, render, _) in zip(tabs, panels):
+        if tab.open:
+            with tab:
+                render()
+            break
+
+
+render_results(outcome)

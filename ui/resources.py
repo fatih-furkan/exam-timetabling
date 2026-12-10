@@ -77,7 +77,7 @@ def render(outcome: RunOutcome) -> None:
     labels = [_short_slot(university, slot_id) for slot_id in slots]
 
     st.subheader("Occupation des salles", anchor=False)
-    rooms = sorted(university.rooms, key=lambda room: (room.capacity, room.id))
+    rooms = sorted(university.rooms, key=lambda room: room.name.casefold())
     by_cell = {(row.slot, row.room): row for row in usage.itertuples()}
     z, text, hover = [], [], []
     for room in rooms:

@@ -4,7 +4,9 @@ Two linked exams can never share a session, so a valid calendar is a colouring
 of this graph with the sessions as colours.
 """
 
+from html import escape
 from math import cos, pi, sin, sqrt
+from textwrap import wrap
 
 import networkx as nx
 import pandas as pd
@@ -34,10 +36,16 @@ def conflict_graph(university: University) -> nx.Graph:
     return graph
 
 
-COLUMNS_PER_ROW = 6
+COLUMNS_PER_ROW = 3
 RADIUS = 0.5
-COLUMN_GAP = 1.7
+COLUMN_GAP = 2.6
 YEAR_GAP = 1.45
+ROW_GAP = 4 * YEAR_GAP + 1.65
+FIGURE_WIDTH = 650
+
+
+def _department_origin(index: int) -> tuple[float, float]:
+    return (index % COLUMNS_PER_ROW) * COLUMN_GAP, -(index // COLUMNS_PER_ROW) * ROW_GAP
 
 
 def structured_layout(university: University) -> dict[int, tuple[float, float]]:
@@ -48,8 +56,7 @@ def structured_layout(university: University) -> dict[int, tuple[float, float]]:
     """
     positions = {}
     for index, department in enumerate(university.departments):
-        x0 = (index % COLUMNS_PER_ROW) * COLUMN_GAP
-        y0 = -(index // COLUMNS_PER_ROW) * (4 * YEAR_GAP + 1.0)
+        x0, y0 = _department_origin(index)
         for year in range(1, 5):
             members = sorted(course.id for course in university.courses
                              if course.department_id == department.id and course.year == year)
@@ -83,6 +90,7 @@ def figure(outcome: RunOutcome, positions, colouring: str, focus: int | None) ->
     lit = neighbours | ({focus} if focus is not None else set())
 
     rows = (len(university.departments) - 1) // COLUMNS_PER_ROW + 1
+    rightmost_column = min(len(university.departments), COLUMNS_PER_ROW) - 1
 
     def edge_trace(pairs, colour, width, name):
         xs, ys = [], []
@@ -134,18 +142,22 @@ def figure(outcome: RunOutcome, positions, colouring: str, focus: int | None) ->
 
     fig = go.Figure(traces)
     for index, department in enumerate(university.departments):
+        x, y = _department_origin(index)
         fig.add_annotation(
-            x=(index % COLUMNS_PER_ROW) * COLUMN_GAP, y=-(index // COLUMNS_PER_ROW) * (4 * YEAR_GAP + 1.0)
-            + RADIUS + 0.32, text=department.name, showarrow=False, font=dict(size=12, color="#1E2633"),
+            x=x, y=y + RADIUS + 0.16, yanchor="bottom", align="center",
+            text="<br>".join(escape(line) for line in wrap(department.name, width=17)),
+            hovertext=department.name, showarrow=False, font=dict(size=12, color="#1E2633"),
         )
     for year in range(1, 5):
         fig.add_annotation(x=-RADIUS - 0.25, y=-(year - 1) * YEAR_GAP, text=year_label(year), showarrow=False,
                            xanchor="right", font=dict(size=11, color="#4C566A"))
     fig.update_layout(
-        height=max(480, 560 * rows), margin=dict(l=10, r=10, t=10, b=10), plot_bgcolor="#FFFFFF",
+        width=FIGURE_WIDTH, height=max(555, 440 * rows + 75),
+        margin=dict(l=10, r=10, t=10, b=120, autoexpand=False), plot_bgcolor="#FFFFFF",
         paper_bgcolor="#FFFFFF", hovermode="closest",
         legend=dict(orientation="h", yanchor="top", y=-0.02, x=0, title=COLOURINGS[colouring] + " :"),
-        xaxis=dict(visible=False), yaxis=dict(visible=False, scaleanchor="x"),
+        xaxis=dict(visible=False, range=[-1.6, rightmost_column * COLUMN_GAP + 1.25]),
+        yaxis=dict(visible=False, scaleanchor="x", range=[-(rows - 1) * ROW_GAP - 3 * YEAR_GAP - 0.85, 1.8]),
         font=dict(family="Andika, sans-serif", color="#1E2633"),
     )
     return fig
@@ -190,17 +202,18 @@ def render(outcome: RunOutcome) -> None:
         f"{university.courses_by_id[c].name} ({cohort_label(university, c)})",
     )
     focus = None if focus == NONE else focus
-    st.plotly_chart(figure(outcome, positions, colouring, focus), config={"displaylogo": False})
+    with st.container(key="conflict_graph_chart"):
+        st.plotly_chart(
+            figure(outcome, positions, colouring, focus), use_container_width=False,
+            config={"displaylogo": False},
+        )
 
     if focus is not None:
         slot = university.timeslots_by_id[schedule[focus].timeslot_id]
         neighbours = sorted(university.conflicts_by_course[focus],
                             key=lambda c: schedule[c].timeslot_id)
-        clashes = sum(1 for other in neighbours if schedule[other].timeslot_id == slot.id)
-        verdict = ("aucun n'a lieu au même créneau" if not clashes
-                   else f"{clashes} ont lieu au même créneau (contrainte violée)")
         st.caption(f"{university.courses_by_id[focus].name} ({slot_label(slot)}) est relié à "
-                   f"{len(neighbours)} examens ; {verdict}.")
+                   f"{len(neighbours)} examens.")
         st.dataframe(pd.DataFrame({
             "Examen relié": university.courses_by_id[c].name,
             "Promotion": cohort_label(university, c),

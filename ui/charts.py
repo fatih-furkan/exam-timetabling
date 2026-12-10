@@ -29,17 +29,20 @@ def history_table(outcome: RunOutcome) -> pd.DataFrame:
     )
 
 
-def penalty_chart(history: pd.DataFrame) -> alt.Chart:
-    """Both curves on an axis fitted to the data: from zero they would look flat."""
+def penalty_chart(history: pd.DataFrame) -> alt.LayerChart:
+    """Draw the best-so-far line above the current line in the layer order."""
     series = ["Meilleure pénalité", "Pénalité courante"]
     long = history.melt("Itération", value_vars=series, var_name="Série", value_name="Pénalité")
-    return alt.Chart(long, height=300).mark_line(strokeWidth=2).encode(
+    lines = alt.Chart(long).mark_line(strokeWidth=2).encode(
         x=alt.X("Itération:Q", axis=alt.Axis(format="d")),
         y=alt.Y("Pénalité:Q", scale=alt.Scale(zero=False), axis=alt.Axis(format="d")),
         color=alt.Color("Série:N", sort=series, scale=alt.Scale(domain=series, range=[INK, MARGIN]),
                         legend=alt.Legend(orient="bottom", title=None)),
         tooltip=[alt.Tooltip("Itération:Q"), alt.Tooltip("Série:N"), alt.Tooltip("Pénalité:Q", format=",.0f")],
     )
+    current = lines.transform_filter(alt.datum.Série == series[1])
+    best = lines.transform_filter(alt.datum.Série == series[0])
+    return (current + best).properties(height=300)
 
 
 def temperature_chart(outcome: RunOutcome) -> alt.Chart:
@@ -99,6 +102,8 @@ def _replay(outcome: RunOutcome) -> None:
         frames.append(final)
 
     greedy = outcome.request.solver_config.algorithm == "greedy"
+    if st.session_state.get("replay_index", 0) not in range(len(frames)):
+        st.session_state.pop("replay_index", None)
     index = st.select_slider(
         "Instantané", options=list(range(len(frames))), key="replay_index",
         format_func=lambda i: f"{'Examens placés' if greedy else 'Itération'} {frames[i][0]}",

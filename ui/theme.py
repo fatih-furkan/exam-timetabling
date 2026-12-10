@@ -46,6 +46,10 @@ _CSS = f"""
 
 [data-testid="stMetricValue"] {{ font-variant-numeric: tabular-nums; }}
 
+/* Preserve enough room for graph labels when the viewport is narrow. */
+.st-key-conflict_graph_chart {{ overflow-x: auto; }}
+.st-key-conflict_graph_chart [data-testid="stPlotlyChart"] {{ min-width: 650px; }}
+
 /* Visually hidden text that screen readers still announce. */
 .sr {{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }}
 

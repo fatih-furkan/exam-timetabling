@@ -6,6 +6,7 @@ pytest.importorskip("streamlit")
 
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
+from ui.charts import history_table, penalty_chart  # noqa: E402
 from ui.configuration import SCENARIOS, parse_capacities  # noqa: E402
 from ui.labels import day_label, fr_number, fr_percent, solver_message  # noqa: E402
 from ui.state import OUTCOME_KEY  # noqa: E402
@@ -17,11 +18,16 @@ TABS = ["Calendrier", "Graphe de conflits", "Optimisation", "À vous de jouer", 
 
 def launch(scenario: str = "petite", algorithm: str = "simulated_annealing", iterations: int = 300) -> AppTest:
     app = AppTest.from_file(APP, default_timeout=120).run()
-    app.selectbox(key="scenario").set_value(scenario).run()
+    app.radio(key="scenario").set_value(scenario).run()
     app.selectbox(key="a_algorithm").set_value(algorithm)
     app.number_input(key="a_iterations").set_value(iterations)
     app.number_input(key="a_snapshots").set_value(25)
     app.button(key="run").click()
+    return app.run()
+
+
+def open_tab(app: AppTest, label: str) -> AppTest:
+    app.session_state["result_tab"] = label
     return app.run()
 
 
@@ -31,17 +37,31 @@ def test_first_load_explains_the_rules():
     assert OUTCOME_KEY not in app.session_state
     assert "Lancer" in app.info[0].value
     assert not app.tabs
+    assert app.number_input(key="u_seed").value == 61
     assert [header.value for header in app.subheader] == ["Contraintes dures", "Pénalités"]
 
 
 @pytest.mark.parametrize("scenario", list(SCENARIOS))
-def test_every_scenario_renders_every_tab(scenario):
+def test_every_scenario_opens_on_the_calendar(scenario):
     app = launch(scenario)
     assert not app.exception
     outcome = app.session_state[OUTCOME_KEY]
     assert outcome.result.success, outcome.result.message
     assert [tab.label for tab in app.tabs] == TABS
     assert len(outcome.result.schedule) == len(outcome.university.courses)
+    assert app.tabs[0].children
+    assert all(not tab.children for tab in app.tabs[1:])
+
+
+def test_only_the_selected_results_tab_renders():
+    app = launch("exemple")
+    outcome = app.session_state[OUTCOME_KEY]
+    for index, label in enumerate(TABS[1:], start=1):
+        open_tab(app, label)
+        assert not app.exception
+        assert [bool(tab.children) for tab in app.tabs] == [i == index for i in range(len(TABS))]
+    assert [header.value for header in app.subheader] == ["Contraintes dures", "Pénalités"]
+    assert app.session_state[OUTCOME_KEY] is outcome
 
 
 @pytest.mark.parametrize("algorithm", ["greedy", "hill_climbing"])
@@ -53,7 +73,7 @@ def test_other_algorithms_render(algorithm):
 
 def test_choosing_a_scenario_fills_the_form():
     app = AppTest.from_file(APP, default_timeout=60).run()
-    app.selectbox(key="scenario").set_value("limitees").run()
+    app.radio(key="scenario").set_value("limitees").run()
     assert app.text_input(key="u_rooms").value == "45, 60, 80, 120"
     assert app.slider(key="u_invigilators").value == (3, 3)
 
@@ -82,18 +102,30 @@ def test_class_view_graph_focus_and_replay():
     outcome = app.session_state[OUTCOME_KEY]
     department = outcome.university.departments[0].id
     app.selectbox(key="cal_department").set_value(department)
+    app.run()
     app.selectbox(key="cal_year").set_value(2)
-    app.selectbox(key="graph_focus").set_value(outcome.university.courses[0].id)
-    app.select_slider(key="replay_index").set_value(3)
     app.run()
-    app.checkbox(key="replay_only_moved").check()
-    app.run()
-    assert not app.exception
     assert any("promotion" in (m.value or "") for m in [*app.warning, *app.success])
+
+    open_tab(app, "Graphe de conflits")
+    app.selectbox(key="graph_focus").set_value(outcome.university.courses[0].id).run()
+    open_tab(app, "Optimisation")
+    app.select_slider(key="replay_index").set_value(3).run()
+    app.checkbox(key="replay_only_moved").check().run()
+    assert not app.exception
+    open_tab(app, "Calendrier")
+    assert app.selectbox(key="cal_department").value == department
+    assert app.selectbox(key="cal_year").value == 2
+
+    chart = penalty_chart(history_table(outcome)).to_dict()
+    assert all(not layer["encoding"]["y"]["scale"].get("reverse", False) for layer in chart["layer"])
+    assert "Pénalité courante" in chart["layer"][0]["transform"][0]["filter"]
+    assert "Meilleure pénalité" in chart["layer"][1]["transform"][0]["filter"]
 
 
 def test_comparison_runs_three_algorithms_from_one_start():
     app = launch("petite", iterations=200)
+    open_tab(app, "Comparaison")
     app.button(key="compare").click()
     app.run()
     assert not app.exception
@@ -114,6 +146,7 @@ def test_comparison_runs_three_algorithms_from_one_start():
 
 def test_comparison_over_several_seeds():
     app = launch("petite", iterations=150)
+    open_tab(app, "Comparaison")
     app.number_input(key="compare_seeds").set_value(4)
     app.button(key="compare").click()
     app.run()
@@ -132,6 +165,7 @@ def test_game_moves_follow_the_rules_and_can_be_undone():
     from core import evaluate_schedule, validate_schedule
 
     app = launch("petite", iterations=300)
+    open_tab(app, "À vous de jouer")
     outcome = app.session_state[OUTCOME_KEY]
     game = app.session_state["game"]
     weights = outcome.request.solver_config.weights

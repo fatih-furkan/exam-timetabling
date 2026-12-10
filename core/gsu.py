@@ -13,6 +13,7 @@ _ROOM_RANGES = (
     ("H", 400, 404), ("G", 101, 102), ("G", 201, 202),
 )
 _LARGE_ROOMS = {"H400", "H401", "I100"}
+_EXCLUDED_ROOMS = {f"I{number}" for start in (116, 216) for number in range(start, start + 5)}
 _ROOM_NAMES = tuple(
     f"{building}{number}"
     for building, first, last in _ROOM_RANGES
@@ -67,5 +68,6 @@ def make_gsu(
     rooms = tuple(
         Room(room_id, name, 50 if name in _LARGE_ROOMS else 20 + room_id % 6)
         for room_id, name in enumerate(_ROOM_NAMES)
+        if name not in _EXCLUDED_ROOMS
     )
     return University(tuple(faculties), tuple(departments), tuple(courses), tuple(students), rooms)

@@ -59,7 +59,7 @@ SCENARIOS = {
     ),
     "gsu": Scenario(
         "Université Galatasaray — automne 2026–2027",
-        "12 programmes, 211 examens et 73 salles. Inscriptions simulées à partir du catalogue GSÜ.",
+        "12 programmes, 211 examens et 63 salles. Inscriptions simulées à partir du catalogue GSÜ.",
         "gsu", UniversityConfig(students_per_year=(30, 47)),
     ),
 }
@@ -88,7 +88,7 @@ def _init_state() -> None:
     st.session_state.scenario = "standard"
     _apply_scenario()
     st.session_state.update({
-        "u_seed": 42,
+        "u_seed": 61,
         "a_algorithm": "simulated_annealing",
         "a_iterations": 2_000,
         "a_seed": 0,
@@ -120,7 +120,7 @@ def render_sidebar() -> RunRequest | None:
     _init_state()
     with st.sidebar:
         st.header("Paramètres")
-        st.selectbox(
+        st.radio(
             "Scénario", options=list(SCENARIOS), format_func=lambda key: SCENARIOS[key].label,
             key="scenario", on_change=_apply_scenario,
             help="Charge un scénario et ses paramètres de départ.",

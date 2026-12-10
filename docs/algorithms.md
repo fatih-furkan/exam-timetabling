@@ -57,6 +57,7 @@ Karşılaştırmalı deneylerde verilecek parametreler, örnek kod ve okunacak m
   - Her derslik sayısı için en fazla `per_size` seçenek tutulur. Böylece tek derslik öncelikli olur ama bölünmüş alternatifler de kaybolmaz.
   - Gereksiz derslik içeren kombinasyonlar üretilmez: herhangi bir derslik çıkarılırsa kapasite yetmez.
   - Arama, derslikler kapasiteye göre azalan sırada dolaşılarak budanır. Çok büyük derslik havuzları için ziyaret edilen düğüm sayısı `SEARCH_NODE_LIMIT` ile sınırlanır. Varsayılan 8 derslikte bu sınıra yaklaşılmaz.
+  - Yalnızca en iyi tahsis istendiğinde ve yeterince az farklı kapasite olduğunda, her kapasite kombinasyonu bir kez değerlendirilir. Aynı kapasiteli odalarda mevcut kimlik sırası korunur.
 - `min_room_count`: Boş bir oturumda sınavın sığabileceği en az derslik sayısı.
 - `unplaceable_courses`: Boş bir oturumda bile hiçbir derslik kombinasyonuna sığmayan veya fakültesinin gözetmen sayısından fazla derslik gerektiren dersler. Bu yalnızca var olan kuralların gerekli bir sonucudur, yeni bir kural değildir.
 

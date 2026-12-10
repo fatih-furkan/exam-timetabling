@@ -5,7 +5,10 @@ timeslot and the invigilators the exam's faculty has left there. Every schedule
 built from these candidates is still checked with ``core.validate_schedule``.
 """
 
-from itertools import accumulate
+from bisect import bisect_left
+from collections import Counter
+from itertools import accumulate, combinations_with_replacement
+from math import comb
 from typing import Collection, Iterable, Mapping
 
 from core import ExamAssignment, University
@@ -63,14 +66,25 @@ def room_options(
     )
     capacities = [room.capacity for room in rooms]
     prefix = [0, *accumulate(capacities)]
+    limit = min(max_rooms, len(rooms))
+    if limit < 1 or prefix[limit] < need:
+        return []
+    minimum_size = bisect_left(prefix, need, 1, limit + 1)
+
+    if smallest_only and per_size == 1:
+        ids_by_capacity: dict[int, list[int]] = {}
+        for room in rooms:
+            ids_by_capacity.setdefault(room.capacity, []).append(room.id)
+        distinct = len(ids_by_capacity)
+        if distinct < len(rooms) and comb(distinct + minimum_size - 1, minimum_size) <= SEARCH_NODE_LIMIT:
+            return _best_with_capacity_groups(ids_by_capacity, need, minimum_size)
+
     options: list[tuple[int, ...]] = []
-    for size in range(1, min(max_rooms, len(rooms)) + 1):
+    for size in range(minimum_size, limit + 1):
         # Even the smallest size - 1 rooms already suffice, so every cover at
         # this size or larger would contain a redundant room.
         if size > 1 and prefix[-1] - prefix[-size] >= need:
             break
-        if prefix[size] < need:
-            continue
         covers = _minimal_covers(capacities, prefix, need, size)
         covers.sort(key=lambda indices: (
             sum(capacities[index] for index in indices) - need,
@@ -82,6 +96,25 @@ def room_options(
         if smallest_only and options:
             break
     return options
+
+
+def _best_with_capacity_groups(
+    ids_by_capacity: dict[int, list[int]], need: int, size: int,
+) -> list[tuple[int, ...]]:
+    """Check each capacity pattern once, then choose IDs with the usual tie-break."""
+    best: tuple[int, tuple[int, ...]] | None = None
+    for pattern in combinations_with_replacement(ids_by_capacity, size):
+        total = sum(pattern)
+        if total < need or (best is not None and total > best[0]):
+            continue
+        counts = Counter(pattern)
+        if any(count > len(ids_by_capacity[capacity]) for capacity, count in counts.items()):
+            continue
+        ids = tuple(room_id for capacity, count in counts.items() for room_id in ids_by_capacity[capacity][:count])
+        candidate = (total, ids)
+        if best is None or candidate < best:
+            best = candidate
+    return [tuple(sorted(best[1]))] if best is not None else []
 
 
 def min_room_count(university: University, course_id: int) -> int | None:

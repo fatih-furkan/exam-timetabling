@@ -202,11 +202,10 @@ def _exam_detail(university: University, schedule: Mapping[int, ExamAssignment],
     same_day = int((table["Écart (jours)"] == 0).sum())
     if clashes:
         st.error(f"{clashes} examen(s) en conflit ont lieu au même créneau : contrainte violée.")
-    else:
-        st.caption(
-            f"{len(neighbours)} examens partagent des étudiants avec {course.name}. Aucun n'a lieu au "
-            f"même créneau ; {same_day} {'tombe' if same_day < 2 else 'tombent'} le même jour."
-        )
+    st.caption(
+        f"{len(neighbours)} examens partagent des étudiants avec {course.name}. "
+        f"Parmi eux, {same_day} {'tombe' if same_day < 2 else 'tombent'} le même jour."
+    )
     st.dataframe(table, hide_index=True)
 
 

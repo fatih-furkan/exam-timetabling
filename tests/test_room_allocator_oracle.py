@@ -56,6 +56,17 @@ def test_room_options_match_brute_force(seed):
         assert sorted(seats(o) for o in options if len(o) == size) == best
 
 
+def test_best_room_option_in_a_large_repeated_capacity_pool():
+    uni = university_with([20, 23, 24, 25] * 10 + [50] * 3, students=68)
+    free = list(range(40))  # the three 50-seat rooms are occupied
+    covers, capacity = minimal_covers(uni, free, 68, 3)
+    best = min(covers, key=lambda ids: (
+        len(ids), sum(capacity[room_id] for room_id in ids),
+        sorted(ids, key=lambda room_id: (-capacity[room_id], room_id)),
+    ))
+    assert room_options(uni, 0, free, 3, per_size=1, smallest_only=True) == [best]
+
+
 @pytest.mark.parametrize("seed", range(3))
 @pytest.mark.parametrize("name", ["default", "crowded", "few_small_rooms", "seats_exhausted",
                                   "split_needs_more_invigilators", "cohort_exceeds_all_rooms"])

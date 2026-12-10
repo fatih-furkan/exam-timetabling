@@ -70,18 +70,25 @@ class Option:
 def new_game(outcome: RunOutcome) -> Game:
     """The Greedy calendar is the start; the run's result, if it improved on it, is the target."""
     config = outcome.request.solver_config
+    result = outcome.result
     if config.algorithm == "greedy":
-        start = outcome.result
+        schedule = result.schedule
+        start_penalty = result.final_penalty.total
         target = None
     else:
-        start = solve(outcome.university, replace(config, algorithm="greedy", snapshot_interval=0,
-                                                  initial_schedule=None))
-        target = outcome.result.final_penalty.total
+        schedule = result.history[0].schedule
+        start_penalty = result.initial_penalty.total
+        if schedule is None:
+            start = solve(outcome.university, replace(config, algorithm="greedy", snapshot_interval=0,
+                                                      initial_schedule=None))
+            schedule = start.schedule
+            start_penalty = start.final_penalty.total
+        target = result.final_penalty.total
     # Same rule as the solver: Saturday stays closed unless the Greedy start already uses it.
     university = outcome.university
-    allowed = (university.all_timeslot_ids if uses_saturday(university, start.schedule)
+    allowed = (university.all_timeslot_ids if uses_saturday(university, schedule)
                else university.weekday_timeslot_ids)
-    return Game(outcome.request, dict(start.schedule), start.final_penalty.total, target, allowed)
+    return Game(outcome.request, dict(schedule), start_penalty, target, allowed)
 
 
 def options_for(university: University, schedule: Schedule, course_id: int, weights,
@@ -109,7 +116,7 @@ def options_for(university: University, schedule: Schedule, course_id: int, weig
             options.append(Option(slot.id, None, None, f"Étudiants en commun avec {names}{more}"))
             continue
         free, invigilators = slot_resources(university, schedule, others, faculty_id)
-        rooms = room_options(university, course_id, free, invigilators, per_size=1)
+        rooms = room_options(university, course_id, free, invigilators, per_size=1, smallest_only=True)
         if not rooms:
             reason = ("Plus de surveillant libre dans la faculté" if invigilators == 0
                       else "Pas assez de places libres avec les surveillants restants")

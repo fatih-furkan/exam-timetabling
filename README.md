@@ -25,7 +25,7 @@ Görsel kimlik ("cahier Seyès" teması) `.streamlit/config.toml` ve `ui/theme.p
 
 Sekmeler: **Calendrier** (gün × oturum ızgarası, promosyon görünümü, sınav detayı, CSV), **Graphe de conflits** (bölüm/yıl yerleşimli çakışma grafı, en büyük klik), **Optimisation** (ceza ve sıcaklık eğrileri, ceza kalemleri, anlık görüntülerle tekrar oynatma), **Ressources** (derslik doluluğu, fakülte gözetmen kullanımı, bölünen sınavlar), **Comparaison** (aynı greedy başlangıcından üç algoritma) ve **Règles du problème**. Kenar çubuğundaki hazır senaryolar formu doldurur.
 
-Kenar çubuğundaki parametreler « Lancer » düğmesine basılana kadar çözücüyü çalıştırmaz. Son sonuç oturum boyunca saklanır. Arayüz ceza ve geçerlilik hesaplamaz, `solve` ve `core` fonksiyonlarının sonuçlarını gösterir. `tests/test_app.py` uygulamayı tarayıcısız olarak çalıştırır; Streamlit kurulu değilse atlanır.
+Kenar çubuğundaki parametreler « Lancer » düğmesine basılana kadar çözücüyü çalıştırmaz. Son sonuç oturum boyunca saklanır ve yalnızca açık sekmenin içeriği hazırlanır. Bu davranış için Streamlit 1.55 veya üzeri gerekir. `tests/test_app.py` uygulamayı tarayıcısız olarak çalıştırır. Streamlit kurulu olmadığında bu testler atlanır.
 
 ## Core kullanımı
 
