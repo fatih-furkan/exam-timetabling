@@ -104,6 +104,12 @@ def test_comparison_runs_three_algorithms_from_one_start():
     start = results["greedy"].final_penalty.total
     assert results["hill_climbing"].initial_penalty.total == start
     assert results["simulated_annealing"].initial_penalty.total == start
+    assert any("réduisent strictement la pénalité" in item.value for item in app.markdown)
+    table = next(frame.value for frame in app.dataframe if "Mouvements acceptés" in frame.value)
+    accepted = table["Mouvements acceptés"]
+    assert accepted.dtype.name == "Int64"
+    assert accepted.isna().tolist() == [True, False, False]
+    assert table["Examens le samedi"].dtype.name == "Int64"
 
 
 def test_comparison_over_several_seeds():

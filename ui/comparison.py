@@ -59,9 +59,9 @@ def _single(outcome: RunOutcome, results: dict[str, OptimizationResult]) -> None
             if penalty is not None and reference and algorithm != "greedy" else "",
             "Temps (s)": round(result.elapsed_seconds, 2),
             "Solutions évaluées": result.evaluated_solutions,
-            "Mouvements acceptés": _accepted(result.message) if algorithm != "greedy" else "",
+            "Mouvements acceptés": _accepted(result.message) if algorithm != "greedy" else pd.NA,
             "Examens le samedi": saturday_exam_count(outcome.university, result.schedule)
-            if result.success else "",
+            if result.success else pd.NA,
         })
     best = min((r for r in results.items() if r[1].success), key=lambda r: r[1].final_penalty.total)
     st.markdown(
@@ -72,7 +72,8 @@ def _single(outcome: RunOutcome, results: dict[str, OptimizationResult]) -> None
         + " Avec une seule graine, cet écart peut être dû au hasard : augmentez le nombre de graines "
           "pour le confirmer."
     )
-    st.dataframe(pd.DataFrame(rows), hide_index=True, column_config={
+    table = pd.DataFrame(rows).astype({"Mouvements acceptés": "Int64", "Examens le samedi": "Int64"})
+    st.dataframe(table, hide_index=True, column_config={
         "Pénalité finale": st.column_config.NumberColumn(format="%.0f"),
     })
 
@@ -209,8 +210,8 @@ def render(outcome: RunOutcome) -> None:
     st.markdown(
         "Les trois méthodes partent du **même calendrier glouton** et reçoivent le même budget de "
         f"{fr_number(config.iterations)} itérations et les mêmes poids. Seule la règle d'acceptation "
-        "change : Hill Climbing n'accepte que les voisins au moins aussi bons, le recuit simulé accepte "
-        "parfois un voisin moins bon."
+        "change : Hill Climbing n’accepte que les voisins qui réduisent strictement la pénalité. "
+        "Le recuit simulé accepte parfois un voisin moins bon."
     )
     left, right = st.columns([1, 2], vertical_alignment="bottom")
     seeds = left.number_input("Nombre de graines", 1, 30, value=1, key="compare_seeds",
