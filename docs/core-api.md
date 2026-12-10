@@ -89,7 +89,7 @@ Aynı parametrelerle aynı seed aynı veriyi üretir. Kaynakların yetersiz kala
 | `squared_room_split` | 1 |
 | `saturday_exams` | 100 |
 
-`PenaltyWeights.daily_credit_limit` varsayılan olarak 6’dır. `preparation_days_by_credit` sırasıyla 2–6 kredilik derslerin istediği 1, 1, 2, 2 ve 3 boş günü içerir. Boş günler gerçek takvim günlerinden hesaplanır. Bir öğrencinin ilk sınavı için hazırlık cezası sıfırdır.
+`PenaltyWeights.daily_credit_limit` varsayılan olarak 6’dır. `preparation_days_by_credit` sırasıyla 2–6 kredilik derslerin istediği 1, 1, 2, 2 ve 3 boş günü içerir. Hazırlık hesabında 2 veya daha düşük krediler ilk, 6 veya daha yüksek krediler son aralığı kullanır. Günlük kredi yükü derslerin tam kredi değerlerini kullanır. Boş günler gerçek takvim günlerinden hesaplanır. Bir öğrencinin ilk sınavı için hazırlık cezası sıfırdır.
 
 İlk cuma gün 4, ikinci pazartesi gün 7’dir. Bu iki sınav arasında cumartesi ve pazar olmak üzere iki tam boş gün vardır. Pazartesi sınavı 6 krediyse hazırlık süresinden bir gün eksik kalır.
 

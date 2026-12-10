@@ -13,6 +13,7 @@ ALGORITHM_LABELS = {
 SOURCE_LABELS = {
     "example": "Exemple (4 examens)",
     "synthetic": "Université synthétique",
+    "gsu": "Université Galatasaray (automne 2026–2027)",
 }
 
 PENALTY_LABELS = {

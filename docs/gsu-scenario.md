@@ -1,0 +1,21 @@
+# Galatasaray Üniversitesi güz senaryosu
+
+Arayüzde **Université Galatasaray — automne 2026–2027** seçilerek çalıştırılır. Uygulama veriyi `core/data/gsu_fall_2026.json` dosyasından yükler. Dosya, 10 Aralık 2026’da alınan 2026–2027 güz dönemi katalog kesitidir. Beş fakülte ve 12 lisans programının 1, 3, 5 ve 7. yarıyıl tablolarındaki zorunlu derslere dayanır. Her programın katalog bağlantısı ve her fakültenin sayım bağlantısı veri dosyasında saklanır. [GSÜ AKTS Bilgilendirme Sistemi](https://ects.gsu.edu.tr/tr)
+
+| Fakülte | Araştırma görevlisi sayısı |
+| --- | ---: |
+| Mühendislik ve Teknoloji | 14 |
+| İktisadi ve İdari Bilimler | 15 |
+| Fen-Edebiyat | 12 |
+| Hukuk | 14 |
+| İletişim | 11 |
+
+Gözetmen havuzları, kurumun Personel Rehberi’nde araştırma görevlisi unvanıyla ilgili fakülteye bağlı görünen kayıtların sayısıdır. Senaryo her listelenen araştırma görevlisinin sınav oturumunda gözetmen olabileceğini varsayar. [GSÜ Personel Rehberi](https://gsu.edu.tr/tr/iletisim/iletisim-rehberi)
+
+- Aynı programdaki A/B şubeleri bir sınava birleştirilir. Ortak ders kodları, modelde her programa ayrı sınav olarak atanır.
+- Stajlar ve bitirme ödevleri veya projeleri salon sınavı varsayımına uymadığı için çıkarılmıştır. Seçimlik dersler kapsam dışıdır. Bu kurallarla 211 sınav oluşur.
+- Her program ve sınıf yılı için seed ile 30–47 öğrenci oluşturulur. Arayüzden bu aralık, alttan ders oranı ve seed ayarlanabilir. Gerçek kayıt verisi kullanılmaz.
+- Kullanıcının verdiği derslik aralıkları uçları dahil 73 oda üretir. H400–H404 ve I binasında örnek olarak I100 ile I200 için kapasite 50, diğer odalar için 20–25’tir. Oda kapasiteleri senaryo varsayımıdır.
+- Günlük yük hesabında katalogdaki AKTS değeri korunur. 6 AKTS ve üzeri dersler varsayılan hazırlık hesabında aynı 3 boş gün eşiğini kullanır.
+
+Programatik kullanım için `from core.gsu import make_gsu` ve `make_gsu(seed=42)` kullanın.

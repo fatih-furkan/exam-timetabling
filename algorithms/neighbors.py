@@ -138,5 +138,7 @@ def _best_rooms(
     free_rooms, invigilators = slot_resources(
         university, schedule, slot_course_ids, university.faculty_by_course[course_id]
     )
-    options = room_options(university, course_id, free_rooms, invigilators, per_size=1)
+    options = room_options(
+        university, course_id, free_rooms, invigilators, per_size=1, smallest_only=True,
+    )
     return options[0] if options else None

@@ -29,6 +29,11 @@ Kenar çubuğundaki parametreler « Lancer » düğmesine basılana kadar çöz�
 
 ## Core kullanımı
 
+Arayüzde **Université Galatasaray — automne 2026–2027** senaryosu da seçilebilir.
+Senaryo, resmî katalogdan alınan zorunlu dersleri simüle edilmiş öğrenci kayıtlarıyla
+birleştirir. [GSÜ verilerinin kaynakları ve modelleme kararları](docs/gsu-scenario.md)
+
+
 ```python
 from core import (
     PenaltyWeights,

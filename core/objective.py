@@ -33,7 +33,7 @@ def evaluate_schedule(
         daily_count = daily_credits = 0
         for day, _, _, credits in exams:
             if previous_day is not None:
-                required_gap = weights.preparation_days_by_credit[credits - 2]
+                required_gap = weights.preparation_days_by_credit[min(6, max(2, credits)) - 2]
                 actual_gap = max(0, day - previous_day - 1)
                 group_missing_days += max(0, required_gap - actual_gap)
                 if day != previous_day:

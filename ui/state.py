@@ -12,13 +12,14 @@ from algorithms import solve
 from core import (
     OptimizationResult, SolverConfig, University, UniversityConfig, generate_university, make_example,
 )
+from core.gsu import make_gsu
 
 OUTCOME_KEY = "outcome"
 
 
 @dataclass(frozen=True)
 class RunRequest:
-    source: str                 # "example" or "synthetic"
+    source: str
     university_config: UniversityConfig
     university_seed: int
     solver_config: SolverConfig
@@ -41,6 +42,11 @@ def load_university(source: str, config: UniversityConfig, seed: int) -> Univers
     """
     if source == "example":
         return make_example()[0]
+    if source == "gsu":
+        return make_gsu(
+            seed, students_per_year=config.students_per_year,
+            carryover_probability=config.carryover_probability,
+        )
     return generate_university(config, seed)
 
 

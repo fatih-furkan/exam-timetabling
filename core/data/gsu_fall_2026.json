@@ -1,0 +1,325 @@
+{
+  "academic_year": "2026–2027",
+  "semester": "fall",
+  "retrieved_on": "2026-12-10",
+  "faculties": [
+    {
+      "name": "Mühendislik ve Teknoloji Fakültesi",
+      "research_assistants": 14,
+      "staff_source": "https://gsu.edu.tr/tr/iletisim/iletisim-rehberi?Department=2&Duty=7",
+      "programs": [
+        {
+          "name": "Bilgisayar Mühendisliği",
+          "catalog_source": "https://ects.gsu.edu.tr/tr/program/programmedetails/12?ayid=37",
+          "courses": [
+            {"year": 1, "code": "ING106", "name": "Matematik I", "ects": 7},
+            {"year": 1, "code": "ING116", "name": "Fizik I", "ects": 5},
+            {"year": 1, "code": "ING111", "name": "Ekonominin Temelleri", "ects": 4},
+            {"year": 1, "code": "INF112", "name": "Programlamaya Giriş", "ects": 4},
+            {"year": 1, "code": "INF113", "name": "Bilgisayar Mühendisliğine Giriş", "ects": 4},
+            {"year": 1, "code": "FLF101", "name": "Fransızca Cef B2.1 Akademik", "ects": 2},
+            {"year": 2, "code": "INF215", "name": "Kesikli Matematik", "ects": 5},
+            {"year": 2, "code": "ING207", "name": "Lineer Cebir", "ects": 4},
+            {"year": 2, "code": "INF256", "name": "Olasılık", "ects": 5},
+            {"year": 2, "code": "ING229", "name": "Analog Elektronik", "ects": 5},
+            {"year": 2, "code": "INF224", "name": "Veri Yapısı ve Algoritmalar", "ects": 5},
+            {"year": 2, "code": "CNT250", "name": "Bilgisayar Mühendisleri için Proje, Risk ve Değişiklik Yönetimi", "ects": 2},
+            {"year": 3, "code": "INF324", "name": "Veri Tabanı Tasarımı ve Uygulamaları", "ects": 5},
+            {"year": 3, "code": "INF315", "name": "Kesikli Matematik", "ects": 4},
+            {"year": 3, "code": "INF345", "name": "Sayısal Sinyal İşleme", "ects": 5},
+            {"year": 3, "code": "INF320", "name": "Bilgisayar Mimarisi", "ects": 5},
+            {"year": 4, "code": "INF443", "name": "Dağıtık Sistemler ve Uygulamalar", "ects": 4},
+            {"year": 4, "code": "INF402", "name": "Nesnelerin İnternetine Giriş", "ects": 3},
+            {"year": 4, "code": "INF444", "name": "Yapay Zeka", "ects": 5},
+            {"year": 4, "code": "INF493", "name": "Bilgisayar Mühendisliğinde Araştırma Konuları", "ects": 3},
+            {"year": 4, "code": "INF471", "name": "Bilişimde Güvenlik", "ects": 4},
+            {"year": 4, "code": "INF400", "name": "Derleyici Tasarımı", "ects": 5}
+          ]
+        },
+        {
+          "name": "Endüstri Mühendisliği",
+          "catalog_source": "https://ects.gsu.edu.tr/tr/program/programmedetails/13?ayid=37",
+          "courses": [
+            {"year": 1, "code": "ING106", "name": "Matematik I", "ects": 7},
+            {"year": 1, "code": "ING116", "name": "Fizik I", "ects": 5},
+            {"year": 1, "code": "ING135", "name": "Python ile Bilgisayar Programlama", "ects": 5},
+            {"year": 1, "code": "IND102", "name": "Endüstri Mühendisliğine Giriş", "ects": 4},
+            {"year": 1, "code": "CNT108", "name": "Mühendislik Etiği", "ects": 2},
+            {"year": 1, "code": "CNT109", "name": "Ekonomiye Giriş", "ects": 3},
+            {"year": 1, "code": "FLF101", "name": "Fransızca Cef B2.1 Akademik", "ects": 2},
+            {"year": 2, "code": "ING253", "name": "Yüksek Matematik I", "ects": 5},
+            {"year": 2, "code": "ING207", "name": "Lineer Cebir", "ects": 5},
+            {"year": 2, "code": "ING218", "name": "Sayısal Analiz", "ects": 4},
+            {"year": 2, "code": "ING241", "name": "Olasılık", "ects": 4},
+            {"year": 2, "code": "IND271", "name": "Sistem Analizi", "ects": 4},
+            {"year": 2, "code": "IND233", "name": "İşbilim", "ects": 4},
+            {"year": 3, "code": "IND322", "name": "Mühendislik Ekonomisi", "ects": 5},
+            {"year": 3, "code": "IND337", "name": "Bilgisayar Destekli İmalat ve Endüstri 4.0", "ects": 5},
+            {"year": 3, "code": "IND371", "name": "Yöneylem Araştırması I", "ects": 5},
+            {"year": 3, "code": "IND368", "name": "Mühendisler için Veri Bilimi", "ects": 4},
+            {"year": 4, "code": "IND416", "name": "Kalite Mühendisliği", "ects": 4},
+            {"year": 4, "code": "IND438", "name": "Üretim Yönetimi", "ects": 5},
+            {"year": 4, "code": "IND459", "name": "Dijital Şirket Yönetimi ve İş Analitiği", "ects": 5},
+            {"year": 4, "code": "IND496", "name": "Endüstri Mühendisliğinde Araştırma Yöntemleri", "ects": 4}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "İktisadi ve İdari Bilimler Fakültesi",
+      "research_assistants": 15,
+      "staff_source": "https://gsu.edu.tr/tr/iletisim/iletisim-rehberi?Department=4&Duty=7",
+      "programs": [
+        {
+          "name": "Uluslararası İlişkiler",
+          "catalog_source": "https://ects.gsu.edu.tr/tr/program/programmedetails/14?ayid=37",
+          "courses": [
+            {"year": 1, "code": "RI116", "name": "Uluslararası İlişkilere Giriş", "ects": 4},
+            {"year": 1, "code": "RI113", "name": "Siyasal Tarih I", "ects": 4},
+            {"year": 1, "code": "RI105", "name": "Anayasa Hukukunun Genel Esasları", "ects": 4},
+            {"year": 1, "code": "RI121", "name": "İktisada Giriş", "ects": 4},
+            {"year": 1, "code": "RI103", "name": "Genel Sosyoloji", "ects": 3},
+            {"year": 1, "code": "RI102", "name": "Siyaset Bilimi", "ects": 3},
+            {"year": 1, "code": "RI109", "name": "Metodoloji I", "ects": 2},
+            {"year": 1, "code": "FLF101", "name": "Fransızca Cef B2.1 Akademik", "ects": 2},
+            {"year": 2, "code": "RI223", "name": "1990’dan Günümüze Uluslararası İlişkiler Tarihi", "ects": 5},
+            {"year": 2, "code": "HUK271", "name": "Milletlerarası Hukuk I", "ects": 5},
+            {"year": 2, "code": "RI201", "name": "Siyasal Düşünceler Tarihi I", "ects": 4},
+            {"year": 2, "code": "RI207", "name": "Türk Siyasal Yaşamı", "ects": 4},
+            {"year": 2, "code": "RI221", "name": "Karşılaştırmalı Siyasal Sistemler", "ects": 4},
+            {"year": 2, "code": "RI203", "name": "Sosyal Bilimlerde İstatistik Yöntemleri", "ects": 3},
+            {"year": 2, "code": "RI205", "name": "İdare Hukuku I", "ects": 3},
+            {"year": 3, "code": "RI301", "name": "Küresel Politika", "ects": 5},
+            {"year": 4, "code": "RI401", "name": "Türk Dış Politikası", "ects": 5},
+            {"year": 4, "code": "RI403", "name": "Uluslararası Güncel Sorunlar", "ects": 5}
+          ]
+        },
+        {
+          "name": "İşletme",
+          "catalog_source": "https://ects.gsu.edu.tr/tr/program/programmedetails/15?ayid=37",
+          "courses": [
+            {"year": 1, "code": "ECON191", "name": "İktisada Giriş", "ects": 4},
+            {"year": 1, "code": "G111", "name": "Matematik I", "ects": 6},
+            {"year": 1, "code": "G129", "name": "Genel İşletme", "ects": 5},
+            {"year": 1, "code": "G131", "name": "Finansal Muhasebe I", "ects": 6},
+            {"year": 1, "code": "G187", "name": "Metodoloji I", "ects": 3},
+            {"year": 1, "code": "FLF101", "name": "Fransızca Cef B2.1 Akademik", "ects": 2},
+            {"year": 2, "code": "G213", "name": "Uygulamalı İstatistik", "ects": 6},
+            {"year": 2, "code": "G221", "name": "Yönetim ve Organizasyon", "ects": 6},
+            {"year": 2, "code": "G231", "name": "Maliyet Muhasebesi", "ects": 5},
+            {"year": 2, "code": "G261", "name": "Yöneylem Araştırması", "ects": 5},
+            {"year": 2, "code": "ECON196", "name": "Mikroiktisat", "ects": 4},
+            {"year": 2, "code": "G271", "name": "İşletme Hukuku", "ects": 3},
+            {"year": 3, "code": "G351", "name": "İşletme Finansı", "ects": 5},
+            {"year": 3, "code": "G341", "name": "Pazarlama İlkeleri", "ects": 5},
+            {"year": 4, "code": "G421", "name": "Stratejik Yönetim", "ects": 5},
+            {"year": 4, "code": "G4411", "name": "Pazarlama Araştırmaları", "ects": 5}
+          ]
+        },
+        {
+          "name": "İktisat",
+          "catalog_source": "https://ects.gsu.edu.tr/tr/program/programmedetails/16?ayid=37",
+          "courses": [
+            {"year": 1, "code": "ECON111", "name": "İktisada Giriş", "ects": 6},
+            {"year": 1, "code": "ECON115", "name": "İktisat Tarihi", "ects": 4},
+            {"year": 1, "code": "ECON103", "name": "Matematik Analiz", "ects": 4},
+            {"year": 1, "code": "ECON117", "name": "Sosyal Bilimlere Giriş", "ects": 3},
+            {"year": 1, "code": "ECON121", "name": "Metodoloji I", "ects": 2},
+            {"year": 1, "code": "ECON151", "name": "Python ile Programlama", "ects": 3},
+            {"year": 1, "code": "FLF101", "name": "Fransızca Cef B2.1 Akademik", "ects": 2},
+            {"year": 2, "code": "ECON215", "name": "Mikroiktisat II", "ects": 5},
+            {"year": 2, "code": "ECON203", "name": "Makroiktisat II", "ects": 5},
+            {"year": 2, "code": "ECON211", "name": "Muhasebe", "ects": 3},
+            {"year": 2, "code": "ECON207", "name": "Matematiksel İstatistik I", "ects": 6},
+            {"year": 2, "code": "ECON209", "name": "Doğrusal Cebir", "ects": 5},
+            {"year": 2, "code": "ECON205", "name": "Para Teorisi ve Finans", "ects": 4},
+            {"year": 3, "code": "ECON305", "name": "Ekonometri I", "ects": 6},
+            {"year": 3, "code": "ECON320", "name": "Uluslararası İktisat", "ects": 5},
+            {"year": 4, "code": "ECON401", "name": "Sanayi İktisadı", "ects": 6}
+          ]
+        },
+        {
+          "name": "Siyaset Bilimi",
+          "catalog_source": "https://ects.gsu.edu.tr/tr/program/programmedetails/17?ayid=37",
+          "courses": [
+            {"year": 1, "code": "SP101", "name": "Siyaset Bilimine Giriş", "ects": 6},
+            {"year": 1, "code": "SP121", "name": "Sosyolojiye Giriş", "ects": 6},
+            {"year": 1, "code": "SP163", "name": "Anayasa Hukuku I", "ects": 5},
+            {"year": 1, "code": "SP183", "name": "Metodoloji I", "ects": 2},
+            {"year": 1, "code": "ECON191", "name": "İktisada Giriş", "ects": 5},
+            {"year": 1, "code": "FLF101", "name": "Fransızca Cef B2.1 Akademik", "ects": 2},
+            {"year": 2, "code": "SP263", "name": "İdare Hukuku I", "ects": 5},
+            {"year": 2, "code": "SP201", "name": "Siyasal Düşünceler Tarihi I", "ects": 6},
+            {"year": 2, "code": "SP241", "name": "Siyasal Tarih II", "ects": 6},
+            {"year": 2, "code": "ECON467", "name": "Kamu İktisadı", "ects": 6},
+            {"year": 3, "code": "SP301", "name": "Devlet, Ulus ve Vatandaşlık", "ects": 6},
+            {"year": 3, "code": "SP361", "name": "Karşılaştırmalı Siyaset", "ects": 4},
+            {"year": 4, "code": "SP401", "name": "Kamu Politikaları Analizi", "ects": 6}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fen-Edebiyat Fakültesi",
+      "research_assistants": 12,
+      "staff_source": "https://gsu.edu.tr/tr/iletisim/iletisim-rehberi?Department=5&Duty=7",
+      "programs": [
+        {
+          "name": "Felsefe",
+          "catalog_source": "https://ects.gsu.edu.tr/tr/program/programmedetails/19?ayid=37",
+          "courses": [
+            {"year": 1, "code": "PH101", "name": "Antik Felsefe Tarihi I", "ects": 6},
+            {"year": 1, "code": "PH105", "name": "Mantık I", "ects": 6},
+            {"year": 1, "code": "PH111", "name": "Felsefeye Giriş I", "ects": 6},
+            {"year": 1, "code": "PH129", "name": "Sözlü Argümantasyon I", "ects": 2},
+            {"year": 1, "code": "PH133", "name": "Yazılı İfade I", "ects": 2},
+            {"year": 1, "code": "PH139", "name": "Eski Yunanca I", "ects": 4},
+            {"year": 1, "code": "FLF101", "name": "Fransızca Cef B2.1 Akademik", "ects": 2},
+            {"year": 2, "code": "PH201", "name": "Ortaçağ Felsefesi", "ects": 6},
+            {"year": 2, "code": "PH205", "name": "Etik", "ects": 6},
+            {"year": 2, "code": "PH221", "name": "Epistemoloji", "ects": 6},
+            {"year": 2, "code": "PH257", "name": "Felsefi Metodoloji I", "ects": 4},
+            {"year": 3, "code": "PH301", "name": "Modern Felsefe I", "ects": 6},
+            {"year": 3, "code": "PH303", "name": "Siyaset Felsefesi I", "ects": 6},
+            {"year": 3, "code": "PH305", "name": "Bilim Tarihi ve Felsefesi I", "ects": 6},
+            {"year": 4, "code": "PH401", "name": "Tarih Felsefesi", "ects": 6},
+            {"year": 4, "code": "PH403", "name": "Çağdaş Felsefe I", "ects": 6},
+            {"year": 4, "code": "PH421", "name": "Etik Problemleri", "ects": 6}
+          ]
+        },
+        {
+          "name": "Sosyoloji",
+          "catalog_source": "https://ects.gsu.edu.tr/tr/program/programmedetails/20?ayid=37",
+          "courses": [
+            {"year": 1, "code": "FLF101", "name": "Fransızca Cef B2.1 Akademik", "ects": 2},
+            {"year": 1, "code": "SOC101", "name": "Genel Sosyoloji 1", "ects": 8},
+            {"year": 1, "code": "SOC111", "name": "Dilbilim Yöntemi I", "ects": 2},
+            {"year": 1, "code": "SOC103", "name": "Psikolojiye Giriş", "ects": 6},
+            {"year": 1, "code": "SOC161", "name": "Matematik I", "ects": 4},
+            {"year": 1, "code": "SOC173", "name": "Hukukun Temel Kavramları", "ects": 6},
+            {"year": 2, "code": "SOC201", "name": "Sosyolojik Düşünceler Tarihi I", "ects": 8},
+            {"year": 2, "code": "SOC211", "name": "Sosyal Bilimlerde Araştırma Teknik ve Yöntemleri I", "ects": 6},
+            {"year": 2, "code": "SOC213", "name": "Toplumsal Tabakalaşma ve Hareketlilik", "ects": 6},
+            {"year": 2, "code": "SOC231", "name": "Sosyal Antropoloji", "ects": 6},
+            {"year": 3, "code": "SOC307", "name": "Türkiye'de Sosyolojik Düşüncenin Evrimi", "ects": 6},
+            {"year": 3, "code": "SOC313", "name": "Kapitalizm Öncesi Avrupa'da Sosyal Değişme", "ects": 6},
+            {"year": 3, "code": "SOC334", "name": "İstatistik ve Bilgisayar Analizi", "ects": 6}
+          ]
+        },
+        {
+          "name": "Matematik",
+          "catalog_source": "https://ects.gsu.edu.tr/tr/program/programmedetails/21?ayid=37",
+          "courses": [
+            {"year": 1, "code": "MAT101", "name": "Tek Değişkenli Analiz I", "ects": 8},
+            {"year": 1, "code": "MAT115", "name": "Matematiğin Temelleri", "ects": 8},
+            {"year": 1, "code": "MAT116", "name": "Analitik Geometri", "ects": 8},
+            {"year": 1, "code": "MAT131", "name": "Bilgisayar Programlama I", "ects": 3},
+            {"year": 1, "code": "FLF101", "name": "Fransızca Cef B2.1 Akademik", "ects": 2},
+            {"year": 2, "code": "MAT201", "name": "Seriler ve Çok Değişkenli Fonksiyonlar", "ects": 8},
+            {"year": 2, "code": "MAT204", "name": "Grup Teorisine Giriş", "ects": 8},
+            {"year": 2, "code": "MAT231", "name": "Algoritma ve İleri Programlama I", "ects": 3},
+            {"year": 2, "code": "MAT262", "name": "Doğrusal Cebir II", "ects": 8},
+            {"year": 3, "code": "MAT301", "name": "Metrik Topoloji", "ects": 8},
+            {"year": 3, "code": "MAT305", "name": "Fizik I", "ects": 5},
+            {"year": 3, "code": "MAT331", "name": "Olasılık", "ects": 8}
+          ]
+        },
+        {
+          "name": "Karşılaştırmalı Dilbilim ve Uygulamalı Yabancı Diller",
+          "catalog_source": "https://ects.gsu.edu.tr/tr/program/programmedetails/22?ayid=37",
+          "courses": [
+            {"year": 1, "code": "LFR111", "name": "Fransız Uygarlığı", "ects": 4},
+            {"year": 1, "code": "LFR113", "name": "Bağlamsal Dilbilgisi", "ects": 6},
+            {"year": 1, "code": "LFR125", "name": "Kompozisyon", "ects": 5},
+            {"year": 1, "code": "LFR127", "name": "Dilbilime Giriş", "ects": 5},
+            {"year": 1, "code": "LFR129", "name": "Fransızca-Türkçe Çeviri", "ects": 6},
+            {"year": 2, "code": "LFR215", "name": "Temel İspanyolca I", "ects": 8},
+            {"year": 2, "code": "LFR219", "name": "Fransız Edebiyatı I (20.YY)", "ects": 5},
+            {"year": 2, "code": "LFR223", "name": "Sözdizim", "ects": 5},
+            {"year": 2, "code": "LFR221", "name": "Dilbilim ve Disiplinler arasılık I", "ects": 5},
+            {"year": 2, "code": "LFR229", "name": "Yazarlar ve Yapıtlar", "ects": 5},
+            {"year": 3, "code": "LFR311", "name": "İleri İspanyolca I", "ects": 8},
+            {"year": 3, "code": "LFR317", "name": "Uygulamalı Bilgisayar", "ects": 2},
+            {"year": 3, "code": "LFR319", "name": "Fransız Edebiyatı III (18.yy)", "ects": 5},
+            {"year": 3, "code": "LFR321", "name": "Göstergebilime Giriş", "ects": 5},
+            {"year": 3, "code": "LFR323", "name": "Çeviri Teknikleri", "ects": 5},
+            {"year": 4, "code": "LFR405", "name": "Sözlükbilim", "ects": 4},
+            {"year": 4, "code": "LFR421", "name": "Fransız Edebiyatı V (Ortaçağ ve 16.yy)", "ects": 5},
+            {"year": 4, "code": "LFR425", "name": "Karşılaştırmalı Edebiyat", "ects": 5},
+            {"year": 4, "code": "LFR427", "name": "İspanyol Edebiyatı", "ects": 6},
+            {"year": 4, "code": "LFR429", "name": "Araştırma Teknikleri", "ects": 4},
+            {"year": 4, "code": "LFR433", "name": "Çeviride Kuram ve Uygulama", "ects": 6}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hukuk Fakültesi",
+      "research_assistants": 14,
+      "staff_source": "https://gsu.edu.tr/tr/iletisim/iletisim-rehberi?Department=68&Duty=7",
+      "programs": [
+        {
+          "name": "Hukuk",
+          "catalog_source": "https://ects.gsu.edu.tr/tr/program/programmedetails/24?ayid=37",
+          "courses": [
+            {"year": 1, "code": "HUK111", "name": "Anayasa Hukuku (Genel Esaslar)", "ects": 5},
+            {"year": 1, "code": "HUK101", "name": "Roma Hukuku I", "ects": 2},
+            {"year": 1, "code": "HUK121", "name": "Medeni Hukuk I", "ects": 5},
+            {"year": 1, "code": "HUK191", "name": "Genel Kamu Hukuku I", "ects": 3},
+            {"year": 1, "code": "HUK195", "name": "Hukuk Metodolojisi", "ects": 2},
+            {"year": 1, "code": "FRA105", "name": "Mesleki Fransızca I: Hukuka Giriş", "ects": 5},
+            {"year": 1, "code": "HUK131", "name": "Sanat, Toplum ve Hukuk", "ects": 2},
+            {"year": 1, "code": "FLF101", "name": "Fransızca Cef B2.1 Akademik", "ects": 2},
+            {"year": 2, "code": "HUK221", "name": "Borçlar Hukuku I (Genel Hükümler)", "ects": 5},
+            {"year": 2, "code": "HUK273", "name": "Milletlerarası Hukuk I", "ects": 3},
+            {"year": 2, "code": "HUK231", "name": "Ceza Hukuku I", "ects": 5},
+            {"year": 2, "code": "HUK251", "name": "İdare Hukuku I", "ects": 5},
+            {"year": 2, "code": "HUK265", "name": "Hukuk Tarihi", "ects": 3},
+            {"year": 2, "code": "HUK213", "name": "İnsan Hakları Hukuku I", "ects": 3},
+            {"year": 2, "code": "HUK293", "name": "Hukuk Sosyolojisi", "ects": 2},
+            {"year": 2, "code": "FRA205", "name": "Mesleki Fransızca III", "ects": 2},
+            {"year": 3, "code": "HUK323", "name": "Eşya Hukuku I", "ects": 3},
+            {"year": 3, "code": "HUK321", "name": "Borçlar Hukuku I (Özel Hükümler)", "ects": 3},
+            {"year": 3, "code": "HUK349", "name": "Ticaret Huk. (Kıy. Evrk., Tic. İşl. Huk)", "ects": 5},
+            {"year": 3, "code": "HUK303", "name": "Karşılaştırmalı Hukuk I", "ects": 2},
+            {"year": 3, "code": "HUK381", "name": "Medeni Usul Hukuku I", "ects": 3},
+            {"year": 3, "code": "HUK353", "name": "Vergi Hukuku I", "ects": 3},
+            {"year": 3, "code": "HUK351", "name": "İdari Yargılama Hukuku", "ects": 3},
+            {"year": 3, "code": "HUK339", "name": "Ceza Hukuku Özel Hükümler", "ects": 2},
+            {"year": 4, "code": "HUK431", "name": "Ceza Muhakemesi Hukuku I", "ects": 4},
+            {"year": 4, "code": "HUK461", "name": "Milletlerarası Özel Hukuk I", "ects": 4},
+            {"year": 4, "code": "HUK405", "name": "Sosyal Güvenlik Hukuku", "ects": 3},
+            {"year": 4, "code": "HUK481", "name": "İcra İflas Hukuku I", "ects": 4},
+            {"year": 4, "code": "HUK441", "name": "Deniz Ticaret Hukuku", "ects": 4},
+            {"year": 4, "code": "HUK471", "name": "Avrupa Birliği Hukuku I", "ects": 3},
+            {"year": 4, "code": "ING401", "name": "Mesleki İngilizce I", "ects": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "İletişim Fakültesi",
+      "research_assistants": 11,
+      "staff_source": "https://gsu.edu.tr/tr/iletisim/iletisim-rehberi?Department=3&Duty=7",
+      "programs": [
+        {
+          "name": "İletişim",
+          "catalog_source": "https://ects.gsu.edu.tr/tr/program/programmedetails/72?ayid=37",
+          "courses": [
+            {"year": 1, "code": "COM107", "name": "Fransızca Yöntem Konferansı l", "ects": 5},
+            {"year": 1, "code": "COM117", "name": "Tasarım Odaklı Düşünce", "ects": 4},
+            {"year": 1, "code": "COM121", "name": "Sosyoloji", "ects": 4},
+            {"year": 1, "code": "COM133", "name": "Siyaset Bilimi", "ects": 4},
+            {"year": 1, "code": "ECON191", "name": "İktisada Giriş", "ects": 4},
+            {"year": 2, "code": "COM225", "name": "İletişim Kuramları", "ects": 5},
+            {"year": 2, "code": "COM235", "name": "Sosyal Bilimlerde Araştırma Yöntemleri", "ects": 5},
+            {"year": 2, "code": "COM237", "name": "Felsefi İletişim ve Medya Etiği I", "ects": 3},
+            {"year": 2, "code": "COM291", "name": "Sosyal Psikoloji", "ects": 5},
+            {"year": 3, "code": "COM367", "name": "İletişim Araştırmaları", "ects": 4},
+            {"year": 3, "code": "COM371", "name": "Kullanıcı Deneyimi ve Arayüz Tasarımı I", "ects": 4}
+          ]
+        }
+      ]
+    }
+  ]
+}

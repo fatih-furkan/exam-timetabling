@@ -45,6 +45,7 @@ def room_options(
     max_rooms: int,
     *,
     per_size: int = 4,
+    smallest_only: bool = False,
 ) -> list[tuple[int, ...]]:
     """List room combinations that seat every enrolled student.
 
@@ -52,6 +53,8 @@ def room_options(
     options are kept for every room count, so split alternatives stay available.
     A combination never contains a room it does not need: removing any room
     would leave students without a seat.
+
+    When the caller only uses the best option, stop at the first feasible size.
     """
     need = university.student_count_by_course[course_id]
     rooms = sorted(
@@ -62,6 +65,10 @@ def room_options(
     prefix = [0, *accumulate(capacities)]
     options: list[tuple[int, ...]] = []
     for size in range(1, min(max_rooms, len(rooms)) + 1):
+        # Even the smallest size - 1 rooms already suffice, so every cover at
+        # this size or larger would contain a redundant room.
+        if size > 1 and prefix[-1] - prefix[-size] >= need:
+            break
         if prefix[size] < need:
             continue
         covers = _minimal_covers(capacities, prefix, need, size)
@@ -72,6 +79,8 @@ def room_options(
         options.extend(
             tuple(sorted(rooms[index].id for index in indices)) for indices in covers[:per_size]
         )
+        if smallest_only and options:
+            break
     return options
 
 

@@ -57,6 +57,11 @@ SCENARIOS = {
         "l'université sont ignorés.",
         "example", UniversityConfig(),
     ),
+    "gsu": Scenario(
+        "Université Galatasaray — automne 2026–2027",
+        "12 programmes, 211 examens et 73 salles. Inscriptions simulées à partir du catalogue GSÜ.",
+        "gsu", UniversityConfig(students_per_year=(30, 47)),
+    ),
 }
 
 _DEFAULT_WEIGHTS = PenaltyWeights()
@@ -119,26 +124,30 @@ def render_sidebar() -> RunRequest | None:
         st.selectbox(
             "Scénario", options=list(SCENARIOS), format_func=lambda key: SCENARIOS[key].label,
             key="scenario", on_change=_apply_scenario,
-            help="Remplit le formulaire avec une université prête à l'emploi. Vous pouvez ensuite "
-                 "modifier chaque valeur.",
+            help="Charge un scénario et ses paramètres de départ.",
         )
-        st.caption(SCENARIOS[st.session_state.scenario].description)
+        scenario = SCENARIOS[st.session_state.scenario]
+        st.caption(scenario.description)
 
         with st.form("run_form", border=False):
             with st.expander("Université", expanded=False):
-                st.number_input("Facultés", 1, 10, key="u_faculties")
-                st.number_input("Départements par faculté", 1, 6, key="u_departments")
-                st.number_input("Cours obligatoires par année", 1, 10, key="u_courses",
-                                help="Chaque cours a exactement un examen final.")
+                if scenario.source == "gsu":
+                    st.caption("Cours et surveillants issus des données GSÜ. Salles et capacités fixées par le scénario.")
+                else:
+                    st.number_input("Facultés", 1, 10, key="u_faculties")
+                    st.number_input("Départements par faculté", 1, 6, key="u_departments")
+                    st.number_input("Cours obligatoires par année", 1, 10, key="u_courses",
+                                    help="Chaque cours a exactement un examen final.")
                 st.slider("Étudiants par promotion", 1, 300, key="u_students")
                 st.slider("Part d'étudiants avec un cours de l'année précédente", 0.0, 1.0,
                           step=0.05, key="u_carryover",
                           help="Ces étudiants relient deux promotions dans le graphe de conflits. "
                                "Plus la part est grande, plus le problème est difficile.")
-                st.slider("Surveillants par faculté", 0, 20, key="u_invigilators",
-                          help="Chaque salle utilisée consomme un surveillant de la faculté de l'examen.")
-                st.text_input("Capacités des salles", key="u_rooms",
-                              help="Une capacité par salle, séparées par des virgules.")
+                if scenario.source != "gsu":
+                    st.slider("Surveillants par faculté", 0, 20, key="u_invigilators",
+                              help="Chaque salle utilisée consomme un surveillant de la faculté de l'examen.")
+                    st.text_input("Capacités des salles", key="u_rooms",
+                                  help="Une capacité par salle, séparées par des virgules.")
                 st.number_input("Graine de l'université", 0, 1_000_000, key="u_seed",
                                 help="Même graine et mêmes paramètres : même université.")
 
@@ -176,15 +185,21 @@ def build_request(values) -> RunRequest | None:
     """Turn the form values into a request; show an error and return None if they are invalid."""
     scenario = SCENARIOS[values["scenario"]]
     try:
-        university = UniversityConfig(
-            faculty_count=int(values["u_faculties"]),
-            departments_per_faculty=int(values["u_departments"]),
-            courses_per_year=int(values["u_courses"]),
-            students_per_year=tuple(values["u_students"]),
-            carryover_probability=float(values["u_carryover"]),
-            invigilators_per_faculty=tuple(values["u_invigilators"]),
-            room_capacities=parse_capacities(values["u_rooms"]),
-        )
+        enrollment = {
+            "students_per_year": tuple(values["u_students"]),
+            "carryover_probability": float(values["u_carryover"]),
+        }
+        if scenario.source == "gsu":
+            university = UniversityConfig(**enrollment)
+        else:
+            university = UniversityConfig(
+                faculty_count=int(values["u_faculties"]),
+                departments_per_faculty=int(values["u_departments"]),
+                courses_per_year=int(values["u_courses"]),
+                invigilators_per_faculty=tuple(values["u_invigilators"]),
+                room_capacities=parse_capacities(values["u_rooms"]),
+                **enrollment,
+            )
         weights = PenaltyWeights(
             **{name: float(values[f"w_{name}"]) for name in PENALTY_LABELS},
             daily_credit_limit=int(values["w_credit_limit"]),
