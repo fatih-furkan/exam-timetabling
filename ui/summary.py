@@ -4,6 +4,7 @@ import streamlit as st
 
 from .labels import ALGORITHM_LABELS, SOURCE_LABELS, fr_number, fr_percent, solver_message
 from .state import RunOutcome
+from .validation import render as render_hard_constraints
 
 
 def render(outcome: RunOutcome) -> None:
@@ -29,3 +30,4 @@ def render(outcome: RunOutcome) -> None:
     columns[2].metric("Temps de calcul", f"{fr_number(result.elapsed_seconds, 2)} s")
     columns[3].metric("Solutions évaluées", fr_number(result.evaluated_solutions))
     st.caption(solver_message(result.message))
+    render_hard_constraints(outcome)

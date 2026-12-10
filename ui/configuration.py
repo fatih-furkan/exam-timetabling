@@ -65,6 +65,7 @@ SCENARIOS = {
 }
 
 _DEFAULT_WEIGHTS = PenaltyWeights()
+PREPARATION_LABELS = ("2 crédits", "3 crédits", "4 crédits", "5 crédits", "6 crédits et plus")
 _DEFAULT_SOLVER = SolverConfig()
 
 
@@ -83,6 +84,8 @@ def _apply_scenario() -> None:
 
 
 def _init_state() -> None:
+    for index, days in enumerate(_DEFAULT_WEIGHTS.preparation_days_by_credit):
+        st.session_state.setdefault(f"w_prep_{index}", days)
     if "scenario" in st.session_state:
         return
     st.session_state.scenario = "standard"
@@ -171,6 +174,11 @@ def render_sidebar() -> RunRequest | None:
             with st.expander("Pondération des pénalités", expanded=False):
                 for name, label in PENALTY_LABELS.items():
                     st.number_input(label, 0.0, 10_000.0, step=1.0, key=f"w_{name}")
+                st.markdown("**Jours de révision attendus avant un examen**")
+                st.caption("Jours entièrement libres souhaités avant l'examen, selon ses crédits. Chaque jour "
+                           "manquant compte dans « Jours de préparation manquants ».")
+                for index, label in enumerate(PREPARATION_LABELS):
+                    st.number_input(label, 0, 14, step=1, key=f"w_prep_{index}")
 
             submitted = st.form_submit_button("Lancer", type="primary", key="run")
 
@@ -200,6 +208,10 @@ def build_request(values) -> RunRequest | None:
             )
         weights = PenaltyWeights(
             **{name: float(values[f"w_{name}"]) for name in PENALTY_LABELS},
+            preparation_days_by_credit=tuple(
+                int(values.get(f"w_prep_{index}", days))
+                for index, days in enumerate(_DEFAULT_WEIGHTS.preparation_days_by_credit)
+            ),
         )
         solver = SolverConfig(
             algorithm=values["a_algorithm"],

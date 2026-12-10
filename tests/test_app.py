@@ -10,6 +10,7 @@ from ui.charts import history_table, penalty_chart  # noqa: E402
 from ui.configuration import SCENARIOS, parse_capacities  # noqa: E402
 from ui.labels import day_label, fr_number, fr_percent, solver_message  # noqa: E402
 from ui.state import OUTCOME_KEY  # noqa: E402
+from ui.validation import RULES, check  # noqa: E402
 
 APP = "../app.py"  # relative to this file, as AppTest.from_file expects
 TABS = ["Calendrier", "Graphe de conflits", "Optimisation", "À vous de jouer", "Ressources",
@@ -210,6 +211,43 @@ def test_game_options_explain_closed_sessions():
                           university.weekday_timeslot_ids)
     saturday = [o for o in weekday if university.timeslots_by_id[o.slot_id].is_saturday]
     assert saturday and all(o.delta is None and o.reason.startswith("Samedi") for o in saturday)
+
+
+def test_hard_constraints_are_checked_on_screen():
+    app = launch("gsu")
+    assert not app.exception
+    assert "les 6 règles sont respectées" in app.success[0].value
+    outcome = app.session_state[OUTCOME_KEY]
+    table, violations = check(outcome.university, outcome.result.schedule)
+    assert not violations
+    assert list(table["Statut"]) == ["Respectée"] * len(RULES)
+
+
+def test_hard_constraint_check_reports_each_broken_rule():
+    app = launch("exemple")
+    outcome = app.session_state[OUTCOME_KEY]
+    schedule = dict(outcome.result.schedule)
+    first, second = sorted(schedule)[:2]
+    schedule[second] = schedule[first]  # same slot and same rooms
+    del schedule[sorted(schedule)[-1]]
+    table, violations = check(outcome.university, schedule)
+    broken = dict(zip(table["Contrainte dure"], table["Violations"]))
+    assert broken[RULES[0][0]] >= 1  # missing exam
+    assert broken[RULES[3][0]] >= 1  # room used twice
+    assert violations
+
+
+def test_preparation_days_can_be_changed():
+    app = AppTest.from_file(APP, default_timeout=120).run()
+    app.radio(key="scenario").set_value("exemple").run()
+    app.number_input(key="a_iterations").set_value(200)
+    for index, days in enumerate((1, 1, 2, 2, 3)):
+        app.number_input(key=f"w_prep_{index}").set_value(days)
+    app.button(key="run").click()
+    app.run()
+    assert not app.exception
+    weights = app.session_state[OUTCOME_KEY].request.solver_config.weights
+    assert weights.preparation_days_by_credit == (1, 1, 2, 2, 3)
 
 
 def test_day_label_matches_the_core_calendar():
