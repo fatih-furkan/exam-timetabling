@@ -33,16 +33,14 @@ DEFAULT_WEIGHTS = PenaltyWeights()
 
 WEIGHT_VARIANTS: dict[str, PenaltyWeights] = {
     "default": DEFAULT_WEIGHTS,
-    "same_day_5": replace(DEFAULT_WEIGHTS, same_day_pairs=5),
-    "same_day_20": replace(DEFAULT_WEIGHTS, same_day_pairs=20),
+    "same_day_load_half": replace(DEFAULT_WEIGHTS, same_day_credit_load=0.5),
+    "same_day_load_double": replace(DEFAULT_WEIGHTS, same_day_credit_load=2),
     "preparation_1": replace(DEFAULT_WEIGHTS, missing_preparation_days=1),
     "preparation_9": replace(DEFAULT_WEIGHTS, missing_preparation_days=9),
     "room_split_0": replace(DEFAULT_WEIGHTS, squared_room_split=0),
     "room_split_10": replace(DEFAULT_WEIGHTS, squared_room_split=10),
     "saturday_10": replace(DEFAULT_WEIGHTS, saturday_exams=10),
     "saturday_1000": replace(DEFAULT_WEIGHTS, saturday_exams=1000),
-    "credit_limit_4": replace(DEFAULT_WEIGHTS, daily_credit_limit=4),
-    "credit_limit_8": replace(DEFAULT_WEIGHTS, daily_credit_limit=8),
 }
 
 # Local search variants run from the same Greedy start. SA "spread" cools from

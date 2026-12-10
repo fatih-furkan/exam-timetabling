@@ -46,24 +46,22 @@ class UniversityConfig:
 
 @dataclass(frozen=True)
 class PenaltyWeights:
-    same_day_pairs: float = 10
-    excess_daily_credits: float = 2
+    same_day_credit_load: float = 1
     missing_preparation_days: float = 3
     squared_room_split: float = 1
     saturday_exams: float = 100
-    daily_credit_limit: int = 6
-    preparation_days_by_credit: tuple[int, int, int, int, int] = (1, 1, 2, 2, 3)
+    preparation_days_by_credit: tuple[int, int, int, int, int] = (0, 0, 1, 1, 2)
 
     def __post_init__(self) -> None:
         weights = (
-            self.same_day_pairs, self.excess_daily_credits, self.missing_preparation_days,
-            self.squared_room_split, self.saturday_exams,
+            self.same_day_credit_load, self.missing_preparation_days, self.squared_room_split,
+            self.saturday_exams,
         )
         if any(not isfinite(weight) or weight < 0 for weight in weights):
             raise ValueError("penalty weights must be finite and non-negative")
         days = tuple(self.preparation_days_by_credit)
-        if self.daily_credit_limit < 0 or len(days) != 5 or any(day < 0 for day in days):
-            raise ValueError("provide a non-negative credit limit and five preparation gaps")
+        if len(days) != 5 or any(day < 0 for day in days):
+            raise ValueError("provide five non-negative preparation gaps")
         object.__setattr__(self, "preparation_days_by_credit", days)
 
 

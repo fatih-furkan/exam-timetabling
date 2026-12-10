@@ -12,7 +12,7 @@ _ROOM_RANGES = (
     ("I", 100, 120), ("I", 200, 220), ("H", 200, 210), ("H", 300, 310),
     ("H", 400, 404), ("G", 101, 102), ("G", 201, 202),
 )
-_LARGE_ROOMS = {"I100", "I200", *(f"H{number}" for number in range(400, 405))}
+_LARGE_ROOMS = {"H400", "H401", "I100"}
 _ROOM_NAMES = tuple(
     f"{building}{number}"
     for building, first, last in _ROOM_RANGES

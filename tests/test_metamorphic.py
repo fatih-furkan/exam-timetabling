@@ -76,12 +76,12 @@ def test_penalty_is_linear_in_the_weights(seed):
     rng, university, schedule = instance("small", seed)
     base = penalty(university, schedule)
     factor = rng.uniform(0.1, 10)
-    scaled_weights = PenaltyWeights(*(w * factor for w in (10, 2, 3, 1, 100)))
+    scaled_weights = PenaltyWeights(*(w * factor for w in (1, 3, 1, 100)))
     scaled = penalty(university, schedule, scaled_weights)
     assert scaled.raw == base.raw
     assert scaled.total == pytest.approx(base.total * factor)
-    for index in range(5):
-        unit = [0] * 5
+    for index in range(4):
+        unit = [0] * 4
         unit[index] = 1
         assert penalty(university, schedule, PenaltyWeights(*unit)).total == as_tuple(base.raw)[index]
 
@@ -95,8 +95,8 @@ def test_duplicating_every_student_doubles_student_terms(name, seed):
         replace(student, id=student.id + offset) for student in university.students
     ))
     before, after = as_tuple(penalty(university, schedule).raw), as_tuple(penalty(doubled, schedule).raw)
-    assert after[:3] == tuple(2 * value for value in before[:3])
-    assert after[3:] == before[3:]
+    assert after[:2] == tuple(2 * value for value in before[:2])
+    assert after[2:] == before[2:]
     assert all(doubled.student_count_by_course[c] == 2 * university.student_count_by_course[c]
                for c in university.courses_by_id)
 

@@ -1,6 +1,9 @@
 """Smoke tests for the experiment runner on a tiny suite."""
 
 from collections import Counter
+from dataclasses import replace
+
+import pytest
 
 from algorithms import solve
 from core import SolverConfig, generate_university, validate_schedule
@@ -77,3 +80,13 @@ def test_cut_off_last_line_is_rerun(tmp_path):
     path.write_text("\n".join(lines[:-1]) + "\n" + lines[-1][:20])
     run_suite(TINY, tmp_path, workers=1, log=lambda _: None)
     assert len(load_rows(path)) == len(lines)
+
+
+def test_resume_rejects_results_from_another_preparation_setting(tmp_path):
+    path = run_suite(TINY, tmp_path, workers=1, log=lambda _: None)
+    old_bytes = path.read_bytes()
+    old_defaults = replace(TINY.weights["default"], preparation_days_by_credit=(1, 1, 2, 2, 3))
+    changed = replace(TINY, weights={**TINY.weights, "default": old_defaults})
+    with pytest.raises(ValueError, match="different penalty settings"):
+        run_suite(changed, tmp_path, workers=1, log=lambda _: None)
+    assert path.read_bytes() == old_bytes

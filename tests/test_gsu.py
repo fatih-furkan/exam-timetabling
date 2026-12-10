@@ -27,12 +27,12 @@ def test_gsu_catalog_resources_and_enrollment_are_reproducible():
         "H400", "H401", "H402", "H403", "H404", "G101", "G102", "G201", "G202",
     }
     assert {name for name, capacity in rooms.items() if capacity == 50} == {
-        "I100", "I200", "H400", "H401", "H402", "H403", "H404",
+        "H400", "H401", "I100",
     }
     assert all(20 <= capacity <= 25 for capacity in rooms.values() if capacity != 50)
 
 
-def test_gsu_eight_ects_counts_fully_in_daily_credits_and_uses_top_preparation_band():
+def test_gsu_eight_ects_counts_only_on_multi_exam_days_and_uses_top_preparation_band():
     university = make_gsu(42, carryover_probability=0)
     first, second = (
         next(course for course in university.courses if course.name.startswith(code))
@@ -40,5 +40,8 @@ def test_gsu_eight_ects_counts_fully_in_daily_credits_and_uses_top_preparation_b
     )
     schedule = {first.id: ExamAssignment(0, (0,)), second.id: ExamAssignment(4, (0,))}
     cohort = university.student_count_by_course[second.id]
-    assert evaluate_schedule(university, schedule, PenaltyWeights()).raw.excess_daily_credits == 2 * cohort
-    assert evaluate_schedule(university, schedule, PenaltyWeights()).raw.missing_preparation_days == 3 * cohort
+    score = evaluate_schedule(university, schedule, PenaltyWeights()).raw
+    assert score.same_day_credit_load == 0
+    assert score.missing_preparation_days == 2 * cohort
+    schedule[second.id] = ExamAssignment(1, (0,))
+    assert evaluate_schedule(university, schedule, PenaltyWeights()).raw.same_day_credit_load == 22 * cohort

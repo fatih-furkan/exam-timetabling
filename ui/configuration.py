@@ -98,7 +98,6 @@ def _init_state() -> None:
         "a_tmin": _DEFAULT_SOLVER.minimum_temperature,
         "a_snapshots": 50,
         **{f"w_{name}": float(getattr(_DEFAULT_WEIGHTS, name)) for name in PENALTY_LABELS},
-        "w_credit_limit": _DEFAULT_WEIGHTS.daily_credit_limit,
     })
 
 
@@ -172,7 +171,6 @@ def render_sidebar() -> RunRequest | None:
             with st.expander("Pondération des pénalités", expanded=False):
                 for name, label in PENALTY_LABELS.items():
                     st.number_input(label, 0.0, 10_000.0, step=1.0, key=f"w_{name}")
-                st.number_input("Crédits par jour avant pénalité", 0, 30, key="w_credit_limit")
 
             submitted = st.form_submit_button("Lancer", type="primary", key="run")
 
@@ -202,7 +200,6 @@ def build_request(values) -> RunRequest | None:
             )
         weights = PenaltyWeights(
             **{name: float(values[f"w_{name}"]) for name in PENALTY_LABELS},
-            daily_credit_limit=int(values["w_credit_limit"]),
         )
         solver = SolverConfig(
             algorithm=values["a_algorithm"],

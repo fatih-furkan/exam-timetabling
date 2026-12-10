@@ -17,8 +17,7 @@ SOURCE_LABELS = {
 }
 
 PENALTY_LABELS = {
-    "same_day_pairs": "Examens le même jour",
-    "excess_daily_credits": "Crédits journaliers excédentaires",
+    "same_day_credit_load": "Charge d’examens le même jour",
     "missing_preparation_days": "Jours de préparation manquants",
     "squared_room_split": "Division en plusieurs salles",
     "saturday_exams": "Examens le samedi",

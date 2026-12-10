@@ -20,8 +20,8 @@ HARD_RULES = (
 )
 
 SOFT_RULES = {
-    "same_day_pairs": "Chaque paire d'examens le même jour, pour chaque étudiant concerné.",
-    "excess_daily_credits": "Chaque crédit au-delà de la limite quotidienne, par étudiant et par jour.",
+    "same_day_credit_load": "Par étudiant et par jour : à partir de deux examens, leur nombre est multiplié "
+                            "par la somme de leurs crédits. Un seul examen vaut zéro.",
     "missing_preparation_days": "Chaque jour de révision manquant avant un examen, par étudiant "
                                 "(le premier examen n'en demande pas).",
     "squared_room_split": "Pour chaque examen : (nombre de salles − 1)².",
@@ -46,7 +46,7 @@ def render(weights: PenaltyWeights) -> None:
         "Poids": fr_number(getattr(weights, name), 1),
     } for name, description in SOFT_RULES.items()).set_index("Pénalité"))
     st.caption(
-        f"Limite quotidienne : {weights.daily_credit_limit} crédits. Jours de révision attendus "
-        "pour un cours de 2, 3, 4, 5 et 6 crédits : "
+        "Jours de révision attendus "
+        "pour un cours de 2, 3, 4, 5, puis de 6 crédits et plus : "
         + ", ".join(str(days) for days in weights.preparation_days_by_credit) + "."
     )

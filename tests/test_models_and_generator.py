@@ -98,7 +98,7 @@ def test_invalid_generator_configs_are_rejected(changes):
 
 
 @pytest.mark.parametrize("kwargs", [
-    {"same_day_pairs": -1}, {"saturday_exams": float("inf")}, {"daily_credit_limit": -1},
+    {"same_day_credit_load": -1}, {"saturday_exams": float("inf")},
     {"preparation_days_by_credit": (1, 2)}, {"preparation_days_by_credit": (0, 0, 0, -1, 0)},
 ])
 def test_invalid_penalty_configs_are_rejected(kwargs):

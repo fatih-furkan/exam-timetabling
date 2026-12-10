@@ -15,7 +15,7 @@ Gözetmen havuzları, kurumun Personel Rehberi’nde araştırma görevlisi unva
 - Aynı programdaki A/B şubeleri bir sınava birleştirilir. Ortak ders kodları, modelde her programa ayrı sınav olarak atanır.
 - Stajlar ve bitirme ödevleri veya projeleri salon sınavı varsayımına uymadığı için çıkarılmıştır. Seçimlik dersler kapsam dışıdır. Bu kurallarla 211 sınav oluşur.
 - Her program ve sınıf yılı için seed ile 30–47 öğrenci oluşturulur. Arayüzden bu aralık, alttan ders oranı ve seed ayarlanabilir. Gerçek kayıt verisi kullanılmaz.
-- Kullanıcının verdiği derslik aralıkları uçları dahil 73 oda üretir. H400–H404 ve I binasında örnek olarak I100 ile I200 için kapasite 50, diğer odalar için 20–25’tir. Oda kapasiteleri senaryo varsayımıdır.
-- Günlük yük hesabında katalogdaki AKTS değeri korunur. 6 AKTS ve üzeri dersler varsayılan hazırlık hesabında aynı 3 boş gün eşiğini kullanır.
+- Kullanıcının verdiği derslik aralıkları uçları dahil 73 oda üretir. H400, H401 ve I100 için kapasite 50, diğer odalar için 20–25’tir. Oda kapasiteleri senaryo varsayımıdır.
+- Aynı güne birden fazla sınav düştüğünde yük hesabında katalogdaki AKTS değerleri kullanılır. 6 AKTS ve üzeri dersler varsayılan hazırlık hesabında aynı 2 boş gün eşiğini kullanır.
 
 Programatik kullanım için `from core.gsu import make_gsu` ve `make_gsu(seed=42)` kullanın.

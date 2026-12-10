@@ -325,9 +325,8 @@ Ağırlıksız bileşenlerin anlamı:
 
 | Bileşen | Ağırlıksız değer |
 | --- | --- |
-| `same_day_pairs` | Bir öğrencinin aynı gün girdiği sınav çiftleri, bütün öğrenciler üzerinden toplanmış. Aynı gün 3 sınava giren öğrenci 3 çift sayılır. |
-| `excess_daily_credits` | Günlük 6 kredi sınırını aşan kredi, bütün öğrenciler üzerinden toplanmış. |
-| `missing_preparation_days` | Krediye göre istenen hazırlık süresinden eksik kalan günler, bütün öğrenciler üzerinden toplanmış. |
+| `same_day_credit_load` | Aynı gün en az iki sınava giren her öğrenci için sınav sayısı × toplam sınav kredisi. Tek sınavlı günler sıfır katkı yapar. |
+| `missing_preparation_days` | Krediye göre istenen hazırlık süresinden eksik kalan günler, bütün öğrenciler üzerinden toplanmış. Güncel varsayılan 2–3 kredi için 0, 4–5 kredi için 1, 6 ve üzeri kredi için 2 boş gündür. |
 | `squared_room_split` | Her sınav için (derslik sayısı − 1)², bütün sınavlar üzerinden toplanmış. |
 | `saturday_exams` | Cumartesi yapılan sınav sayısı. |
 
@@ -336,6 +335,7 @@ Ağırlıksız bileşenlerin anlamı:
 ### Adil karşılaştırma kuralları
 
 - Karşılaştırılan algoritmalara aynı problem örneğini, aynı başlangıç takvimini, aynı `iterations` değerini, aynı seed listesini ve aynı ağırlıkları verin.
+- `experiments/results/` altındaki arşiv önceki ceza modeline ve 1/2/3 günlük hazırlık eşiklerine aittir. Güncel modelin koşuları varsayılan olarak `experiments/results-credit-load/` altına yazılır.
 - Ortalamayı ve örneklem standart sapmasını (`statistics.stdev`) raporlayın.
 - Başarısız koşuları ceza ortalamasına katmayın. Bunları başarı oranı olarak ayrıca raporlayın.
 - Greedy'nin ilk denemesi deterministiktir. İlk deneme başarılı olursa sonuç algoritma seed'inden etkilenmez. Greedy'nin değişkenliği ancak farklı problem örnekleriyle görülür.

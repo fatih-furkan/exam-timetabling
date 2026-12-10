@@ -96,26 +96,14 @@ Her öğrenci için her takvim günündeki sınav sayısı ve toplam sınav kred
 
 - n: Öğrencinin o günkü sınav sayısı.
 - K: Öğrencinin o günkü sınavlarının toplam kredisi.
-- L: Tercih edilen günlük maksimum kredi.
 
-Ceza:
+`n < 2` ise ceza 0, `n ≥ 2` ise ham ceza `n * K` olur. Varsayılan ağırlık 1’dir. Bütün öğrencilerin bütün günlerdeki cezaları toplanır.
 
-`10 * n * (n - 1) / 2 + 2 * max(0, K - L)`
-
-Varsayılan olarak L = 6.
-
-Sınav çifti başına ceza verilmesi, aynı gün üç veya dört sınav yapılmasını daha güçlü şekilde cezalandırır.
-
-Bütün öğrencilerin bütün günlerdeki cezaları toplanır.
-
-Örneğin bir öğrencinin aynı gün:
-
-- 2 + 2 kredilik sınavları varsa: 10 puan.
-- 4 + 4 kredilik sınavları varsa: 14 puan.
-- 6 + 6 kredilik sınavları varsa: 22 puan.
-- 4 + 4 + 4 kredilik sınavları varsa: 42 puan.
-
-Sınav çifti ve günlük kredi aşımı cezaları ayrı ayrı raporlanmalıdır.
+- Tek 8 kredilik sınav 0 puandır.
+- 2 + 2 kredilik iki sınav 8 puandır.
+- 3 + 3 kredilik iki sınav 12 puandır.
+- 2 + 2 + 2 kredilik üç sınav 18 puandır.
+- 8 + 2 kredilik iki sınav 20 puandır.
 
 ### 6.2. Krediye bağlı hazırlık süresi
 
@@ -123,9 +111,9 @@ Ders kredisinin gereken hazırlık süresinin yaklaşık bir göstergesi olduğu
 
 Tercih edilen tamamen boş gün sayısı:
 
-- 2–3 kredi: 1 gün.
-- 4–5 kredi: 2 gün.
-- 6 kredi: 3 gün.
+- 2–3 kredi: 0 gün.
+- 4–5 kredi: 1 gün.
+- 6 kredi ve üzeri: 2 gün.
 
 Her öğrencinin sınavları kronolojik olarak sıralanır. Birbirini takip eden sınavlar arasındaki tamamen boş takvim günü sayısı hesaplanır:
 
@@ -185,7 +173,7 @@ Derslik kullanım verimliliği deneysel bir metrik olarak ayrıca ölçülmelidi
 
 Varsayılan objective function:
 
-`total = 10 * same_day_pairs + 2 * excess_daily_credits + 3 * missing_preparation_days + 1 * squared_room_split + 100 * saturday_exams`
+`total = 1 * same_day_credit_load + 3 * missing_preparation_days + 1 * squared_room_split + 100 * saturday_exams`
 
 Bütün terimler negatif olmayan değerlerdir. Amaç toplam cezayı minimize etmektir.
 
