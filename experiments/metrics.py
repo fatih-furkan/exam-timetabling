@@ -30,21 +30,23 @@ def student_exams(university: University, schedule: Mapping[int, ExamAssignment]
 
 
 def student_penalty(exams, weights: PenaltyWeights) -> dict:
-    """Weighted same-day, credit and preparation penalty of one student's sorted exams."""
+    """Weighted same-day load and preparation penalty of one student's sorted exams.
+
+    A day with ``n >= 2`` exams of ``K`` total credits adds ``n * K`` load. Credits
+    below 2 or above 6 use the first or last preparation gap.
+    """
     by_day: dict[int, list[int]] = defaultdict(list)
     for day, _, _, credits in exams:
         by_day[day].append(credits)
-    pairs = sum(len(c) * (len(c) - 1) // 2 for c in by_day.values())
-    excess = sum(max(0, sum(c) - weights.daily_credit_limit) for c in by_day.values())
+    load = sum(len(c) * sum(c) for c in by_day.values() if len(c) >= 2)
     missing = 0
     gaps = []
     for (previous_day, *_), (day, _, _, credits) in zip(exams, exams[1:]):
         gap = max(0, day - previous_day - 1)
         gaps.append(gap)
-        missing += max(0, weights.preparation_days_by_credit[credits - 2] - gap)
-    total = (pairs * weights.same_day_pairs + excess * weights.excess_daily_credits
-             + missing * weights.missing_preparation_days)
-    return {"pairs": pairs, "excess": excess, "missing": missing, "gaps": gaps,
+        missing += max(0, weights.preparation_days_by_credit[min(6, max(2, credits)) - 2] - gap)
+    total = load * weights.same_day_credit_load + missing * weights.missing_preparation_days
+    return {"load": load, "missing": missing, "gaps": gaps,
             "max_per_day": max((len(c) for c in by_day.values()), default=0), "total": total}
 
 
@@ -66,14 +68,13 @@ def schedule_metrics(
         university, schedule, require_complete=True, allowed_timeslot_ids=university.all_timeslot_ids,
     ).violations
 
-    same_day_students = over_credit_students = missing_prep_students = 0
+    same_day_students = missing_prep_students = 0
     max_exams_per_day = 0
     gaps: list[int] = []
     penalties: list[float] = []
     for _, exams in student_exams(university, schedule):
         result = student_penalty(exams, weights)
-        same_day_students += result["pairs"] > 0
-        over_credit_students += result["excess"] > 0
+        same_day_students += result["load"] > 0
         missing_prep_students += result["missing"] > 0
         max_exams_per_day = max(max_exams_per_day, result["max_per_day"])
         gaps.extend(result["gaps"])
@@ -97,7 +98,6 @@ def schedule_metrics(
         "violations": len(violations),
         "students_with_same_day_exams": same_day_students,
         "max_exams_per_student_day": max_exams_per_day,
-        "students_over_credit_limit": over_credit_students,
         "mean_exam_gap_days": mean(gaps) if gaps else 0.0,
         "students_missing_preparation": missing_prep_students,
         "split_exams": sum(count > 1 for count in room_counts),

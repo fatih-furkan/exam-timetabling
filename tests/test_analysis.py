@@ -10,7 +10,8 @@ from experiments import analysis
 from experiments.analysis import (
     bar_chart, bar_path, build_report, fmt, line_chart, nice_ticks, sign_test, weight_label,
 )
-from experiments.run import RESULTS_DIR
+from experiments.run import load_rows, run_suite
+from experiments.scenarios import Suite
 
 SVG = "{http://www.w3.org/2000/svg}"
 
@@ -88,8 +89,8 @@ def test_line_chart_legend_carries_final_values():
 
 
 def test_weight_labels_name_the_changed_field():
-    assert weight_label("same_day_5") == "Aynı gün ağırlığı 10 → 5"
-    assert weight_label("credit_limit_4") == "Günlük kredi limiti 6 → 4"
+    assert weight_label("same_day_load_double") == "Aynı gün yükü ağırlığı 1 → 2"
+    assert weight_label("preparation_9") == "Hazırlık ağırlığı 3 → 9"
     assert weight_label("default") == "default"
 
 
@@ -102,20 +103,25 @@ def test_convergence_points_average_relative_best_penalty():
     assert analysis.convergence_points(rows, "hill_climbing") == [(0, 100.0), (10, 82.5)]
 
 
-def test_report_builds_from_stored_quick_results(tmp_path):
+SMALL = Suite(
+    "small", (("size_small", "default"), ("size_small", "preparation_9")),
+    instance_seeds=(42,), algorithm_seeds=(0, 1), iterations=300, history_every=100,
+)
+
+
+def test_report_builds_from_a_small_suite(tmp_path):
+    rows = load_rows(run_suite(SMALL, tmp_path / "runs", workers=1, log=lambda _: None))
     results = tmp_path / "results"
     results.mkdir()
-    quick = (RESULTS_DIR / "quick.jsonl").read_text()
-    for name in ("main", "headline"):
-        (results / f"{name}.jsonl").write_text(quick)
-    # A weight variant whose runs equal the baseline: the study must report a 0 % change.
-    variant = [json.loads(line) | {"weights": "same_day_5"} for line in quick.splitlines()
-               if json.loads(line)["scenario"] == "default"]
-    (results / "weights.jsonl").write_text("".join(json.dumps(row) + "\n" for row in variant))
+    by_weights = {name: [r for r in rows if r["weights"] == name] for name in ("default", "preparation_9")}
+    for name, members in (("main", by_weights["default"]), ("headline", by_weights["default"]),
+                          ("weights", by_weights["preparation_9"])):
+        (results / f"{name}.jsonl").write_text("".join(json.dumps(row) + "\n" for row in members))
     written = {path.name for path in build_report(results, tmp_path / "report")}
-    assert written == {"tables.md", "convergence.svg", "improvement_by_scenario.svg", "weight_sensitivity.svg"}
+    assert written == {"tables.md", "convergence.svg", "improvement_by_scenario.svg"}
     for name in written - {"tables.md"}:
         parse((tmp_path / "report" / name).read_text(encoding="utf-8"))
     tables = (tmp_path / "report" / "tables.md").read_text(encoding="utf-8")
     assert "## Senaryolar (main)" in tables and "## Uzun koşu (headline)" in tables
-    assert "| Varsayılan | same_day_5 |" in tables and "+0,0" in tables
+    # The weight study needs the default/default baseline, which this suite does not run.
+    assert "| Küçük üniversite | preparation_9 |" in tables

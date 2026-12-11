@@ -45,19 +45,17 @@ SCENARIO_LABELS = {
     "carryover_100": "Alttan ders %100",
 }
 COMPONENT_LABELS = {
-    "same_day_pairs": "Aynı gün çifti",
-    "excess_daily_credits": "Fazla kredi",
+    "same_day_credit_load": "Aynı gün kredi yükü",
     "missing_preparation_days": "Eksik hazırlık günü",
     "squared_room_split": "Bölünme²",
     "saturday_exams": "Cumartesi sınavı",
 }
 # Which raw component each weight variant family is meant to move.
 WEIGHT_TARGETS = {
-    "same_day": "same_day_pairs",
+    "same_day_load": "same_day_credit_load",
     "preparation": "missing_preparation_days",
     "room_split": "squared_room_split",
     "saturday": "saturday_exams",
-    "credit_limit": "excess_daily_credits",
 }
 COMPARISONS = (("sa_default", "hill_climbing"), ("sa_spread", "hill_climbing"), ("sa_spread", "sa_default"))
 
@@ -304,8 +302,8 @@ def weight_cases(weight_rows, main_rows) -> list[dict]:
 def weight_effects(rows) -> tuple[dict, dict]:
     """``{(weights, algorithm): change %}`` of the targeted raw component against default weights.
 
-    Every schedule is re-measured with the default weights, so the credit-limit
-    variants are compared on the same ``excess_daily_credits`` definition.
+    Every schedule is re-measured with the default weights, so variants that
+    change a definition (such as the preparation gaps) are compared on one scale.
     """
     raw = defaultdict(list)
     for row in rows:
@@ -537,17 +535,15 @@ def improvement_figure(rows) -> str:
 
 
 WEIGHT_FIELD_LABELS = {
-    "same_day_pairs": "Aynı gün ağırlığı",
-    "excess_daily_credits": "Fazla kredi ağırlığı",
+    "same_day_credit_load": "Aynı gün yükü ağırlığı",
     "missing_preparation_days": "Hazırlık ağırlığı",
     "squared_room_split": "Bölünme ağırlığı",
     "saturday_exams": "Cumartesi ağırlığı",
-    "daily_credit_limit": "Günlük kredi limiti",
 }
 
 
 def weight_label(name: str) -> str:
-    """``"Aynı gün ağırlığı 10 → 5"``: the field a variant changes, with old and new value."""
+    """``"Hazırlık ağırlığı 3 → 1"``: the field a variant changes, with old and new value."""
     variant = asdict(WEIGHT_VARIANTS[name])
     for field, value in asdict(DEFAULT_WEIGHTS).items():
         if variant[field] != value:
@@ -608,7 +604,7 @@ def build_report(results_dir: Path = RESULTS_DIR, output_dir: Path = REPORT_DIR)
         sections += [
             "## Ağırlık duyarlılığı", "",
             "Ham bileşenler SA (varsayılan) ortalamasıdır ve tüm takvimler varsayılan ağırlıklarla "
-            "yeniden ölçülmüştür (kredi limiti varyantları da limit 6 ile). Hedef değişim: varyantın "
+            "yeniden ölçülmüştür. Hedef değişim: varyantın "
             "hedeflediği bileşenin aynı senaryonun varsayılan ağırlıklı sonucuna göre değişimi.", "",
             weights_table(cases), "",
         ]

@@ -34,7 +34,7 @@ def test_hand_computed_schedule_metrics():
     university = hand_university()
     schedule = {
         0: ExamAssignment(0, (0,)),       # Monday 09:00
-        1: ExamAssignment(2, (2,)),       # Monday 14:00, same day as 0 -> 8 credits
+        1: ExamAssignment(2, (2,)),       # Monday 14:00, same day as 0 -> load 2 * 8
         2: ExamAssignment(16, (0, 2)),    # Friday 09:00, split (needs 1 seat, 4 assigned)
         3: ExamAssignment(20, (0, 1)),    # Saturday, split, two students in two rooms
     }
@@ -42,10 +42,9 @@ def test_hand_computed_schedule_metrics():
     assert metrics["violations"] == 0
     assert metrics["students_with_same_day_exams"] == 1
     assert metrics["max_exams_per_student_day"] == 2
-    assert metrics["students_over_credit_limit"] == 1
     # Student 0 gaps: Mon->Mon 0, Mon->Fri 3. Single-exam students have no gaps.
     assert metrics["mean_exam_gap_days"] == 1.5
-    # Exam 1 (4 credits) needs 2 days, gets 0; exam 2 (6 credits) needs 3, gets 3.
+    # Exam 1 (4 credits) needs 1 day, gets 0; exam 2 (6 credits) needs 2, gets 3.
     assert metrics["students_missing_preparation"] == 1
     assert (metrics["split_exams"], metrics["extra_rooms"]) == (2, 2)
     assert (metrics["seats_needed"], metrics["seats_assigned"], metrics["empty_seats"]) == (5, 10, 5)
@@ -55,9 +54,9 @@ def test_hand_computed_schedule_metrics():
     # Faculty 0 uses 2 of 2 invigilators on Friday; faculty 1 uses 2 of 4 on Saturday.
     assert metrics["invigilator_peak_utilization"] == 1.0
     assert metrics["invigilator_mean_utilization"] == pytest.approx((0.5 + 0.5 + 1.0 + 0.5) / 4)
-    # Student 0: one pair (10) + 2 excess credits (4) + 2 missing days (6) = 20.
-    assert metrics["student_penalty_max"] == 20
-    assert metrics["student_penalty_mean"] == pytest.approx(20 / 3)
+    # Student 0: same-day load 2 * 8 (16) + 1 missing day (3) = 19.
+    assert metrics["student_penalty_max"] == 19
+    assert metrics["student_penalty_mean"] == pytest.approx(19 / 3)
 
 
 def test_violations_are_counted_not_hidden():
@@ -84,8 +83,7 @@ def solved(name, seed):
 
 
 def random_weights(rng):
-    return PenaltyWeights(rng.uniform(0, 20), rng.uniform(0, 5), rng.uniform(0, 5), 1, 100,
-                          daily_credit_limit=rng.randint(0, 10),
+    return PenaltyWeights(rng.uniform(0, 5), rng.uniform(0, 5), rng.uniform(0, 5), 100,
                           preparation_days_by_credit=tuple(rng.randint(0, 4) for _ in range(5)))
 
 
@@ -97,13 +95,13 @@ def test_metrics_agree_with_the_core_penalty(name, seed):
         metrics = schedule_metrics(university, schedule, weights)
         penalty = evaluate_schedule(university, schedule, weights)
         raw, weighted = penalty.raw, penalty.weighted
-        student_terms = weighted.same_day_pairs + weighted.excess_daily_credits + weighted.missing_preparation_days
+        student_terms = weighted.same_day_credit_load + weighted.missing_preparation_days
         assert metrics["student_penalty_mean"] * len(university.students) == pytest.approx(student_terms)
         assert reference_penalty(university, schedule, weights)[2] == pytest.approx(penalty.total)
         assert metrics["violations"] == 0
-        assert (metrics["students_with_same_day_exams"] == 0) == (raw.same_day_pairs == 0)
-        assert metrics["students_with_same_day_exams"] <= raw.same_day_pairs
-        assert (metrics["students_over_credit_limit"] == 0) == (raw.excess_daily_credits == 0)
+        assert (metrics["students_with_same_day_exams"] == 0) == (raw.same_day_credit_load == 0)
+        # Every affected student carries a load of at least 2 exams * 2 credits (one credit each).
+        assert 4 * metrics["students_with_same_day_exams"] <= raw.same_day_credit_load
         assert (metrics["students_missing_preparation"] == 0) == (raw.missing_preparation_days == 0)
         assert metrics["saturday_exams"] == raw.saturday_exams
         assert metrics["split_exams"] <= metrics["extra_rooms"] <= raw.squared_room_split
@@ -125,9 +123,8 @@ def test_student_penalty_matches_core_for_each_student():
                            (student,), university.rooms)
         expected = evaluate_schedule(alone, {c: schedule[c] for c in student.course_ids}, weights)
         mine = student_penalty(exams, weights)
-        assert (mine["pairs"], mine["excess"], mine["missing"]) == (
-            expected.raw.same_day_pairs, expected.raw.excess_daily_credits,
-            expected.raw.missing_preparation_days)
+        assert (mine["load"], mine["missing"]) == (
+            expected.raw.same_day_credit_load, expected.raw.missing_preparation_days)
 
 
 # --------------------------------------------------------------------------- runs and comparisons
