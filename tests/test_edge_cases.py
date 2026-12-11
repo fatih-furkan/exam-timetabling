@@ -147,6 +147,6 @@ def test_same_room_in_different_slots_and_different_rooms_in_one_slot_are_fine()
 
 def test_zero_weights_give_zero_total_but_keep_raw_values():
     university, schedule = make_example()
-    result = evaluate_schedule(university, schedule, PenaltyWeights(0, 0, 0, 0, 0))
+    result = evaluate_schedule(university, schedule, PenaltyWeights(0, 0, 0, 0))
     assert result.total == 0
     assert result.raw.squared_room_split == 1

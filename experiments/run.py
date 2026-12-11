@@ -23,7 +23,7 @@ from core import ExamAssignment, SolverConfig, generate_university
 
 from .scenarios import SUITES, Suite, local_solver_options
 
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+RESULTS_DIR = Path(__file__).resolve().parent / "results-credit-load"
 
 
 @lru_cache(maxsize=8)
@@ -140,7 +140,16 @@ def run_suite(suite: Suite, output_dir=RESULTS_DIR, workers=12, log=print):
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir / f"{suite.name}.jsonl"
-    done = {run_key(row): row for row in load_rows(path)}
+    rows = load_rows(path)
+    weights_by_name = {
+        name: json.loads(json.dumps(asdict(suite.weights[name])))
+        for _, name in suite.cases
+    }
+    for row in rows:
+        name = row["weights"]
+        if name in weights_by_name and row.get("weight_values") != weights_by_name[name]:
+            raise ValueError(f"{path} contains results with different penalty settings. Choose another --output directory.")
+    done = {run_key(row): row for row in rows}
     instances = [(s, w, i) for s, w in suite.cases for i in suite.instance_seeds]
 
     pool = Pool(workers) if workers > 1 else None

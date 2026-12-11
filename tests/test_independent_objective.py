@@ -37,30 +37,30 @@ def test_example_schedule_hand_computed():
     university, schedule = make_example()
     result = assert_matches_reference(university, schedule, PenaltyWeights())
     # Only the split exam (two rooms) is penalised; all gaps are long enough.
-    assert as_tuple(result.raw) == (0, 0, 0, 1, 0)
+    assert as_tuple(result.raw) == (0, 0, 1, 0)
     assert result.total == 1
 
 
 # credits, (slot ids), expected raw
 HAND_CASES = [
     # Two exams same day, then a third the next morning.
-    ((2, 6, 4), (0, 1, 4), (1, 2, 5, 0, 0)),
-    # Four exams on one day: 6 pairs, credits 2*4=8 -> excess 2, prep 1+1+1.
-    ((2, 2, 2, 2), (0, 1, 2, 3), (6, 2, 3, 0, 0)),
-    # Exactly the daily credit limit: no excess.
-    ((2, 4), (0, 2), (1, 0, 2, 0, 0)),
-    # Gap exactly meets the requirement for 6 credits (3 empty days).
-    ((2, 6), (0, 16), (0, 0, 0, 0, 0)),
-    # Gap one day short for 6 credits, across the first weekend: Fri(4) -> Mon(7).
-    ((3, 6), (16, 28), (0, 0, 1, 0, 0)),
+    ((2, 6, 4), (0, 1, 4), (16, 3, 0, 0)),
+    # Four 2-credit exams on one day: 4 * 8 = 32, no preparation days required.
+    ((2, 2, 2, 2), (0, 1, 2, 3), (32, 0, 0, 0)),
+    # Both days contribute independently.
+    ((2, 4, 8, 2), (0, 2, 4, 6), (32, 3, 0, 0)),
+    # Gap exactly meets the requirement for 6 credits (2 empty days).
+    ((2, 6), (0, 12), (0, 0, 0, 0)),
+    # Both weekend days count toward the 6-credit requirement: Fri(4) -> Mon(7).
+    ((3, 6), (16, 28), (0, 0, 0, 0)),
     # Saturday exam followed by Monday exam: one empty day (Sunday).
-    ((2, 4), (20, 28), (0, 0, 1, 0, 1)),
+    ((2, 4), (20, 28), (0, 0, 0, 1)),
     # Both Saturdays.
-    ((2, 2), (20, 48), (0, 0, 0, 0, 2)),
+    ((2, 2), (20, 48), (0, 0, 0, 2)),
     # Order in the dict does not matter; chronological order does.
-    ((6, 2), (4, 0), (0, 0, 3, 0, 0)),
+    ((6, 2), (4, 0), (0, 2, 0, 0)),
     # Last slot of week one to first slot of week two.
-    ((5, 5), (23, 28), (0, 0, 1, 0, 1)),
+    ((5, 5), (23, 28), (0, 0, 0, 1)),
 ]
 
 
@@ -86,9 +86,9 @@ def test_room_split_is_quadratic_per_exam_and_additive(room_count, split):
 
 def random_weights(rng):
     return PenaltyWeights(
-        same_day_pairs=rng.uniform(0, 20), excess_daily_credits=rng.uniform(0, 5),
+        same_day_credit_load=rng.uniform(0, 5),
         missing_preparation_days=rng.uniform(0, 5), squared_room_split=rng.uniform(0, 3),
-        saturday_exams=rng.choice((0, 1, 100, 1000)), daily_credit_limit=rng.randint(0, 12),
+        saturday_exams=rng.choice((0, 1, 100, 1000)),
         preparation_days_by_credit=tuple(rng.randint(0, 5) for _ in range(5)),
     )
 
@@ -130,4 +130,4 @@ def test_worst_case_everything_in_one_slot():
     schedule = {course.id: ExamAssignment(20, (0,)) for course in university.courses}
     result = assert_matches_reference(university, schedule, PenaltyWeights())
     assert result.raw.saturday_exams == len(university.courses)
-    assert result.raw.same_day_pairs > 0
+    assert result.raw.same_day_credit_load > 0

@@ -41,6 +41,7 @@ def test_room_options_match_brute_force(seed):
     max_rooms = rng.randint(0, 5)
     per_size = rng.randint(1, 5)
     options = room_options(uni, 0, free, max_rooms, per_size=per_size)
+    best_only = room_options(uni, 0, free, max_rooms, per_size=1, smallest_only=True)
     covers, capacity = minimal_covers(uni, free, need, max_rooms)
     seats = lambda subset: sum(capacity[r] for r in subset) - need
 
@@ -49,9 +50,21 @@ def test_room_options_match_brute_force(seed):
     assert set(options) <= set(covers)
     keys = [(len(o), seats(o)) for o in options]
     assert keys == sorted(keys)
+    assert best_only == options[:1]
     for size in {len(c) for c in covers}:
         best = sorted(seats(c) for c in covers if len(c) == size)[:per_size]
         assert sorted(seats(o) for o in options if len(o) == size) == best
+
+
+def test_best_room_option_in_a_large_repeated_capacity_pool():
+    uni = university_with([20, 23, 24, 25] * 10 + [50] * 3, students=68)
+    free = list(range(40))  # the three 50-seat rooms are occupied
+    covers, capacity = minimal_covers(uni, free, 68, 3)
+    best = min(covers, key=lambda ids: (
+        len(ids), sum(capacity[room_id] for room_id in ids),
+        sorted(ids, key=lambda room_id: (-capacity[room_id], room_id)),
+    ))
+    assert room_options(uni, 0, free, 3, per_size=1, smallest_only=True) == [best]
 
 
 @pytest.mark.parametrize("seed", range(3))

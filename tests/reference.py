@@ -42,7 +42,7 @@ def enrollment(university, course_id: int) -> int:
 def reference_penalty(university, schedule, weights):
     """Return (raw, weighted, total) as plain tuples, computed per student."""
     credits = {course.id: course.credits for course in university.courses}
-    pairs = excess = missing = 0
+    load = missing = 0
     for student in university.students:
         exams = sorted(
             (LEGAL_SLOTS[schedule[c].timeslot_id][0], LEGAL_SLOTS[schedule[c].timeslot_id][1], c)
@@ -53,17 +53,19 @@ def reference_penalty(university, schedule, weights):
             per_day[day].append(credits[course_id])
         for day_credits in per_day.values():
             n = len(day_credits)
-            pairs += n * (n - 1) // 2
-            excess += max(0, sum(day_credits) - weights.daily_credit_limit)
+            if n > 1:
+                load += n * sum(day_credits)
         for (previous_day, _, _), (next_day, _, next_course) in zip(exams, exams[1:]):
-            required = weights.preparation_days_by_credit[credits[next_course] - 2]
+            credit = credits[next_course]
+            credit_band = 2 if credit < 2 else 6 if credit > 6 else credit
+            required = weights.preparation_days_by_credit[credit_band - 2]
             actual = max(0, next_day - previous_day - 1)
             missing += max(0, required - actual)
     split = sum((len(a.room_ids) - 1) ** 2 for a in schedule.values())
     saturday = sum(LEGAL_SLOTS[a.timeslot_id][0] % 7 == SATURDAY for a in schedule.values())
-    raw = (pairs, excess, missing, split, saturday)
+    raw = (load, missing, split, saturday)
     factors = (
-        weights.same_day_pairs, weights.excess_daily_credits, weights.missing_preparation_days,
+        weights.same_day_credit_load, weights.missing_preparation_days,
         weights.squared_room_split, weights.saturday_exams,
     )
     weighted = tuple(value * factor for value, factor in zip(raw, factors))
@@ -72,7 +74,7 @@ def reference_penalty(university, schedule, weights):
 
 def as_tuple(components) -> tuple:
     return (
-        components.same_day_pairs, components.excess_daily_credits,
+        components.same_day_credit_load,
         components.missing_preparation_days, components.squared_room_split,
         components.saturday_exams,
     )

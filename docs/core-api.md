@@ -83,15 +83,16 @@ Aynı parametrelerle aynı seed aynı veriyi üretir. Kaynakların yetersiz kala
 
 | Bileşen | Varsayılan ağırlık |
 | --- | --- |
-| `same_day_pairs` | 10 |
-| `excess_daily_credits` | 2 |
+| `same_day_credit_load` | 1 |
 | `missing_preparation_days` | 3 |
 | `squared_room_split` | 1 |
 | `saturday_exams` | 100 |
 
-`PenaltyWeights.daily_credit_limit` varsayılan olarak 6’dır. `preparation_days_by_credit` sırasıyla 2–6 kredilik derslerin istediği 1, 1, 2, 2 ve 3 boş günü içerir. Boş günler gerçek takvim günlerinden hesaplanır. Bir öğrencinin ilk sınavı için hazırlık cezası sıfırdır.
+`same_day_credit_load`, her öğrenci ve gün için en az iki sınav varsa sınav sayısını toplam krediyle çarpar. Sıfır veya tek sınavlı günlerin bu bileşene katkısı sıfırdır.
 
-İlk cuma gün 4, ikinci pazartesi gün 7’dir. Bu iki sınav arasında cumartesi ve pazar olmak üzere iki tam boş gün vardır. Pazartesi sınavı 6 krediyse hazırlık süresinden bir gün eksik kalır.
+`preparation_days_by_credit` sırasıyla 2–6 kredilik derslerin istediği 0, 0, 1, 1 ve 2 boş günü içerir. Hazırlık hesabında 2 veya daha düşük krediler ilk, 6 veya daha yüksek krediler son aralığı kullanır. Boş günler gerçek takvim günlerinden hesaplanır. Bir öğrencinin ilk sınavı için hazırlık cezası sıfırdır.
+
+İlk cuma gün 4, ikinci pazartesi gün 7’dir. Bu iki sınav arasında cumartesi ve pazar olmak üzere iki tam boş gün vardır. Bu süre 6 ve üzeri kredili pazartesi sınavının varsayılan hazırlık ihtiyacını karşılar.
 
 Üniversite aynı derslere kayıtlı öğrencilerin sayısını kuruluş sırasında hesaplar ve ilgili dersleri bu gruplarla eşler. Her objective çağrısı, takvimde en az bir sınavı olan her kayıt kümesinin sınavlarını bir kez sıralayıp cezasını öğrenci sayısıyla çarpar.
 

@@ -11,8 +11,7 @@ Number = TypeVar("Number", int, float)
 
 @dataclass(frozen=True)
 class PenaltyComponents(Generic[Number]):
-    same_day_pairs: Number
-    excess_daily_credits: Number
+    same_day_credit_load: Number
     missing_preparation_days: Number
     squared_room_split: Number
     saturday_exams: Number
@@ -26,8 +25,7 @@ class PenaltyBreakdown:
     @property
     def total(self) -> float:
         return sum((
-            self.weighted.same_day_pairs,
-            self.weighted.excess_daily_credits,
+            self.weighted.same_day_credit_load,
             self.weighted.missing_preparation_days,
             self.weighted.squared_room_split,
             self.weighted.saturday_exams,

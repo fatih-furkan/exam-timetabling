@@ -80,7 +80,9 @@ def construct_schedule(
             free_rooms, invigilators = slot_resources(
                 university, schedule, by_slot[slot_id], faculty_id
             )
-            options = room_options(university, course_id, free_rooms, invigilators, per_size=1)
+            options = room_options(
+                university, course_id, free_rooms, invigilators, per_size=1, smallest_only=True,
+            )
             if not options:
                 continue
             assignment = ExamAssignment(slot_id, options[0])

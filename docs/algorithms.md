@@ -57,6 +57,7 @@ Karşılaştırmalı deneylerde verilecek parametreler, örnek kod ve okunacak m
   - Her derslik sayısı için en fazla `per_size` seçenek tutulur. Böylece tek derslik öncelikli olur ama bölünmüş alternatifler de kaybolmaz.
   - Gereksiz derslik içeren kombinasyonlar üretilmez: herhangi bir derslik çıkarılırsa kapasite yetmez.
   - Arama, derslikler kapasiteye göre azalan sırada dolaşılarak budanır. Çok büyük derslik havuzları için ziyaret edilen düğüm sayısı `SEARCH_NODE_LIMIT` ile sınırlanır. Varsayılan 8 derslikte bu sınıra yaklaşılmaz.
+  - Yalnızca en iyi tahsis istendiğinde ve yeterince az farklı kapasite olduğunda, her kapasite kombinasyonu bir kez değerlendirilir. Aynı kapasiteli odalarda mevcut kimlik sırası korunur.
 - `min_room_count`: Boş bir oturumda sınavın sığabileceği en az derslik sayısı.
 - `unplaceable_courses`: Boş bir oturumda bile hiçbir derslik kombinasyonuna sığmayan veya fakültesinin gözetmen sayısından fazla derslik gerektiren dersler. Bu yalnızca var olan kuralların gerekli bir sonucudur, yeni bir kural değildir.
 
@@ -325,9 +326,8 @@ Ağırlıksız bileşenlerin anlamı:
 
 | Bileşen | Ağırlıksız değer |
 | --- | --- |
-| `same_day_pairs` | Bir öğrencinin aynı gün girdiği sınav çiftleri, bütün öğrenciler üzerinden toplanmış. Aynı gün 3 sınava giren öğrenci 3 çift sayılır. |
-| `excess_daily_credits` | Günlük 6 kredi sınırını aşan kredi, bütün öğrenciler üzerinden toplanmış. |
-| `missing_preparation_days` | Krediye göre istenen hazırlık süresinden eksik kalan günler, bütün öğrenciler üzerinden toplanmış. |
+| `same_day_credit_load` | Aynı gün en az iki sınava giren her öğrenci için sınav sayısı × toplam sınav kredisi. Tek sınavlı günler sıfır katkı yapar. |
+| `missing_preparation_days` | Krediye göre istenen hazırlık süresinden eksik kalan günler, bütün öğrenciler üzerinden toplanmış. Güncel varsayılan 2–3 kredi için 0, 4–5 kredi için 1, 6 ve üzeri kredi için 2 boş gündür. |
 | `squared_room_split` | Her sınav için (derslik sayısı − 1)², bütün sınavlar üzerinden toplanmış. |
 | `saturday_exams` | Cumartesi yapılan sınav sayısı. |
 
@@ -336,6 +336,7 @@ Ağırlıksız bileşenlerin anlamı:
 ### Adil karşılaştırma kuralları
 
 - Karşılaştırılan algoritmalara aynı problem örneğini, aynı başlangıç takvimini, aynı `iterations` değerini, aynı seed listesini ve aynı ağırlıkları verin.
+- `experiments/results/` altındaki arşiv önceki ceza modeline ve 1/2/3 günlük hazırlık eşiklerine aittir. Güncel modelin koşuları varsayılan olarak `experiments/results-credit-load/` altına yazılır.
 - Ortalamayı ve örneklem standart sapmasını (`statistics.stdev`) raporlayın.
 - Başarısız koşuları ceza ortalamasına katmayın. Bunları başarı oranı olarak ayrıca raporlayın.
 - Greedy'nin ilk denemesi deterministiktir. İlk deneme başarılı olursa sonuç algoritma seed'inden etkilenmez. Greedy'nin değişkenliği ancak farklı problem örnekleriyle görülür.

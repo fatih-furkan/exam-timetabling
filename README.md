@@ -11,9 +11,28 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-Çekirdek yalnızca Python standart kütüphanesini kullanır. `requirements.txt` bu aşamanın test bağımlılığını içerir.
+Çekirdek yalnızca Python standart kütüphanesini kullanır. `requirements.txt` test bağımlılığını ve yalnızca arayüzün kullandığı `streamlit`, `plotly` ve `pandas` paketlerini içerir.
+
+## Arayüz
+
+Proje kökünde çalıştırın. Tarayıcıda `http://localhost:8501` açılır.
+
+```sh
+streamlit run app.py
+```
+
+Görsel kimlik ("cahier Seyès" teması) `.streamlit/config.toml` ve `ui/theme.py` içindedir. Fontlar `static/fonts` klasöründen sunulur, demo internetsiz de çalışır.
+
+Sekmeler: **Calendrier** (gün × oturum ızgarası, promosyon görünümü, sınav detayı, CSV), **Graphe de conflits** (bölüm/yıl yerleşimli çakışma grafı, en büyük klik), **Optimisation** (ceza ve sıcaklık eğrileri, ceza kalemleri, anlık görüntülerle tekrar oynatma), **Ressources** (derslik doluluğu, fakülte gözetmen kullanımı, bölünen sınavlar), **Comparaison** (aynı greedy başlangıcından üç algoritma) ve **Règles du problème**. Kenar çubuğundaki hazır senaryolar formu doldurur.
+
+Kenar çubuğundaki parametreler « Lancer » düğmesine basılana kadar çözücüyü çalıştırmaz. Son sonuç oturum boyunca saklanır ve yalnızca açık sekmenin içeriği hazırlanır. Bu davranış için Streamlit 1.55 veya üzeri gerekir. `tests/test_app.py` uygulamayı tarayıcısız olarak çalıştırır. Streamlit kurulu olmadığında bu testler atlanır.
 
 ## Core kullanımı
+
+Arayüzde **Université Galatasaray — automne 2026–2027** senaryosu da seçilebilir.
+Senaryo, resmî katalogdan alınan zorunlu dersleri simüle edilmiş öğrenci kayıtlarıyla
+birleştirir. [GSÜ verilerinin kaynakları ve modelleme kararları](docs/gsu-scenario.md)
+
 
 ```python
 from core import (

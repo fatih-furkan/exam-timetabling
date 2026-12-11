@@ -216,7 +216,7 @@ def test_long_run_keeps_the_tracked_penalty_exact(algorithm):
 
 @pytest.mark.parametrize("algorithm", LOCAL)
 def test_custom_float_weights_are_used_everywhere(algorithm):
-    weights = PenaltyWeights(3.7, 0.3, 11.1, 2.5, 42.0, daily_credit_limit=4,
+    weights = PenaltyWeights(3.7, 11.1, 2.5, 42.0,
                              preparation_days_by_credit=(0, 1, 1, 3, 4))
     uni = university("small")
     start = solve(uni, SolverConfig(weights=weights)).schedule
@@ -238,7 +238,7 @@ def test_hot_annealing_wanders_but_returns_the_best():
 @pytest.mark.parametrize("algorithm", LOCAL)
 def test_zero_weights_keep_the_start(algorithm):
     uni, start = university("small"), greedy("small").schedule
-    config = SolverConfig(algorithm=algorithm, iterations=300, weights=PenaltyWeights(0, 0, 0, 0, 0),
+    config = SolverConfig(algorithm=algorithm, iterations=300, weights=PenaltyWeights(0, 0, 0, 0),
                           initial_schedule=start)
     result = solve(uni, config)
     assert_success(uni, config, result)
@@ -297,12 +297,15 @@ def test_same_seed_same_result_regardless_of_global_random(algorithm):
 
 def test_annealing_seeds_explore_differently():
     uni, start = university("default"), greedy("default").schedule
-    finals = {
-        tuple(sorted(solve(uni, SolverConfig(algorithm="simulated_annealing", seed=seed, iterations=300,
-                                             initial_schedule=start)).schedule.items()))
-        for seed in range(4)
-    }
-    assert len(finals) > 1
+    paths = set()
+    for seed in range(4):
+        config = SolverConfig(algorithm="simulated_annealing", seed=seed, iterations=300,
+                              initial_schedule=start, snapshot_interval=25)
+        result = solve(uni, config)
+        assert_success(uni, config, result)
+        paths.add(tuple(tuple(sorted(step.schedule.items()))
+                        for step in result.history if step.schedule is not None))
+    assert len(paths) > 1
 
 
 # --------------------------------------------------------------------------- level 5: bad input

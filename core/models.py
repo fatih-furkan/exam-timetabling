@@ -35,8 +35,8 @@ class Course:
     credits: int
 
     def __post_init__(self) -> None:
-        if not 1 <= self.year <= 4 or not 2 <= self.credits <= 6:
-            raise ValueError("course year must be 1–4 and credits must be 2–6")
+        if not 1 <= self.year <= 4 or self.credits < 1:
+            raise ValueError("course year must be 1–4 and credits must be positive")
 
 
 @dataclass(frozen=True)

@@ -25,34 +25,33 @@ def evaluate_schedule(
         for group in university._enrollment_groups_by_course[course_id]:
             exams_by_enrollment_group[group].append(exam)
 
-    pairs = excess_credits = missing_days = 0
+    same_day_load = missing_days = 0
     for (_, student_count), exams in exams_by_enrollment_group.items():
         exams.sort()
-        group_pairs = group_excess = group_missing_days = 0
+        group_load = group_missing_days = 0
         previous_day = None
         daily_count = daily_credits = 0
         for day, _, _, credits in exams:
             if previous_day is not None:
-                required_gap = weights.preparation_days_by_credit[credits - 2]
+                required_gap = weights.preparation_days_by_credit[min(6, max(2, credits)) - 2]
                 actual_gap = max(0, day - previous_day - 1)
                 group_missing_days += max(0, required_gap - actual_gap)
                 if day != previous_day:
-                    group_excess += max(0, daily_credits - weights.daily_credit_limit)
+                    if daily_count >= 2:
+                        group_load += daily_count * daily_credits
                     daily_count = daily_credits = 0
-            group_pairs += daily_count
             daily_count += 1
             daily_credits += credits
             previous_day = day
-        group_excess += max(0, daily_credits - weights.daily_credit_limit)
-        pairs += group_pairs * student_count
-        excess_credits += group_excess * student_count
+        if daily_count >= 2:
+            group_load += daily_count * daily_credits
+        same_day_load += group_load * student_count
         missing_days += group_missing_days * student_count
 
     return PenaltyBreakdown(
-        raw=PenaltyComponents(pairs, excess_credits, missing_days, room_split, saturday_exams),
+        raw=PenaltyComponents(same_day_load, missing_days, room_split, saturday_exams),
         weighted=PenaltyComponents(
-            pairs * weights.same_day_pairs,
-            excess_credits * weights.excess_daily_credits,
+            same_day_load * weights.same_day_credit_load,
             missing_days * weights.missing_preparation_days,
             room_split * weights.squared_room_split,
             saturday_exams * weights.saturday_exams,
