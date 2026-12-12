@@ -13,79 +13,84 @@
 <line x1="150.0" y1="78" x2="150.0" y2="556" stroke="#c2c2c2" stroke-width="1"/>
 <text x="150.0" y="572.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal" dominant-baseline="auto" style="font-variant-numeric: tabular-nums">0</text>
 <line x1="259.2" y1="78" x2="259.2" y2="556" stroke="#e7e7e7" stroke-width="1"/>
-<text x="259.2" y="572.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal" dominant-baseline="auto" style="font-variant-numeric: tabular-nums">10</text>
+<text x="259.2" y="572.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal" dominant-baseline="auto" style="font-variant-numeric: tabular-nums">20</text>
 <line x1="368.4" y1="78" x2="368.4" y2="556" stroke="#e7e7e7" stroke-width="1"/>
-<text x="368.4" y="572.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal" dominant-baseline="auto" style="font-variant-numeric: tabular-nums">20</text>
+<text x="368.4" y="572.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal" dominant-baseline="auto" style="font-variant-numeric: tabular-nums">40</text>
 <line x1="477.6" y1="78" x2="477.6" y2="556" stroke="#e7e7e7" stroke-width="1"/>
-<text x="477.6" y="572.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal" dominant-baseline="auto" style="font-variant-numeric: tabular-nums">30</text>
+<text x="477.6" y="572.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal" dominant-baseline="auto" style="font-variant-numeric: tabular-nums">60</text>
 <line x1="586.8" y1="78" x2="586.8" y2="556" stroke="#e7e7e7" stroke-width="1"/>
-<text x="586.8" y="572.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal" dominant-baseline="auto" style="font-variant-numeric: tabular-nums">40</text>
+<text x="586.8" y="572.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal" dominant-baseline="auto" style="font-variant-numeric: tabular-nums">80</text>
 <line x1="696.0" y1="78" x2="696.0" y2="556" stroke="#e7e7e7" stroke-width="1"/>
-<text x="696.0" y="572.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal" dominant-baseline="auto" style="font-variant-numeric: tabular-nums">50</text>
+<text x="696.0" y="572.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal" dominant-baseline="auto" style="font-variant-numeric: tabular-nums">100</text>
 <text x="423.0" y="594.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal" dominant-baseline="auto" style="font-variant-numeric: tabular-nums">Ceza azalması (%)</text>
 <text x="138.0" y="101.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">Varsayılan</text>
-<path d="M150.0,84.0 H340.9 A4.0,4.0 0 0 1 344.9,88.0 V90.0 A4.0,4.0 0 0 1 340.9,94.0 H150.0 Z" fill="#257de0"><title>Varsayılan · Hill Climbing: 17,9</title></path>
-<text x="349.9" y="89.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">17,9</text>
-<path d="M150.0,96.0 H350.9 A4.0,4.0 0 0 1 354.9,100.0 V102.0 A4.0,4.0 0 0 1 350.9,106.0 H150.0 Z" fill="#f47230"><title>Varsayılan · SA (varsayılan): 18,8</title></path>
-<text x="359.9" y="101.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">18,8</text>
-<path d="M150.0,108.0 H330.9 A4.0,4.0 0 0 1 334.9,112.0 V114.0 A4.0,4.0 0 0 1 330.9,118.0 H150.0 Z" fill="#00b894"><title>Varsayılan · SA (yayılmış): 16,9</title></path>
-<text x="339.9" y="113.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">16,9</text>
+<path d="M150.0,84.0 H371.8 A4.0,4.0 0 0 1 375.8,88.0 V90.0 A4.0,4.0 0 0 1 371.8,94.0 H150.0 Z" fill="#257de0"><title>Varsayılan · Hill Climbing: 41,4</title></path>
+<text x="380.8" y="89.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">41,4</text>
+<path d="M150.0,96.0 H376.5 A4.0,4.0 0 0 1 380.5,100.0 V102.0 A4.0,4.0 0 0 1 376.5,106.0 H150.0 Z" fill="#f47230"><title>Varsayılan · SA (varsayılan): 42,2</title></path>
+<text x="385.5" y="101.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">42,2</text>
+<path d="M150.0,108.0 H389.7 A4.0,4.0 0 0 1 393.7,112.0 V114.0 A4.0,4.0 0 0 1 389.7,118.0 H150.0 Z" fill="#00b894"><title>Varsayılan · SA (yayılmış): 44,6</title></path>
+<text x="398.7" y="113.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">44,6</text>
 <text x="138.0" y="149.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">Küçük üniversite</text>
-<path d="M150.0,132.0 H531.0 A4.0,4.0 0 0 1 535.0,136.0 V138.0 A4.0,4.0 0 0 1 531.0,142.0 H150.0 Z" fill="#257de0"><title>Küçük üniversite · Hill Climbing: 35,3</title></path>
-<text x="540.0" y="137.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">35,3</text>
-<path d="M150.0,144.0 H551.6 A4.0,4.0 0 0 1 555.6,148.0 V150.0 A4.0,4.0 0 0 1 551.6,154.0 H150.0 Z" fill="#f47230"><title>Küçük üniversite · SA (varsayılan): 37,1</title></path>
-<text x="560.6" y="149.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">37,1</text>
-<path d="M150.0,156.0 H590.0 A4.0,4.0 0 0 1 594.0,160.0 V162.0 A4.0,4.0 0 0 1 590.0,166.0 H150.0 Z" fill="#00b894"><title>Küçük üniversite · SA (yayılmış): 40,7</title></path>
-<text x="599.0" y="161.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">40,7</text>
+<path d="M150.0,132.0 H500.9 A4.0,4.0 0 0 1 504.9,136.0 V138.0 A4.0,4.0 0 0 1 500.9,142.0 H150.0 Z" fill="#257de0"><title>Küçük üniversite · Hill Climbing: 65,0</title></path>
+<text x="509.9" y="137.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">65,0</text>
+<path d="M150.0,144.0 H527.4 A4.0,4.0 0 0 1 531.4,148.0 V150.0 A4.0,4.0 0 0 1 527.4,154.0 H150.0 Z" fill="#f47230"><title>Küçük üniversite · SA (varsayılan): 69,9</title></path>
+<text x="536.4" y="149.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">69,9</text>
+<path d="M150.0,156.0 H519.1 A4.0,4.0 0 0 1 523.1,160.0 V162.0 A4.0,4.0 0 0 1 519.1,166.0 H150.0 Z" fill="#00b894"><title>Küçük üniversite · SA (yayılmış): 68,3</title></path>
+<text x="528.1" y="161.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">68,3</text>
 <text x="138.0" y="197.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">Büyük üniversite</text>
-<path d="M150.0,180.0 H283.9 A4.0,4.0 0 0 1 287.9,184.0 V186.0 A4.0,4.0 0 0 1 283.9,190.0 H150.0 Z" fill="#257de0"><title>Büyük üniversite · Hill Climbing: 12,6</title></path>
-<text x="292.9" y="185.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">12,6</text>
-<path d="M150.0,192.0 H296.8 A4.0,4.0 0 0 1 300.8,196.0 V198.0 A4.0,4.0 0 0 1 296.8,202.0 H150.0 Z" fill="#f47230"><title>Büyük üniversite · SA (varsayılan): 13,8</title></path>
-<text x="305.8" y="197.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">13,8</text>
-<path d="M150.0,204.0 H286.5 A4.0,4.0 0 0 1 290.5,208.0 V210.0 A4.0,4.0 0 0 1 286.5,214.0 H150.0 Z" fill="#00b894"><title>Büyük üniversite · SA (yayılmış): 12,9</title></path>
-<text x="295.5" y="209.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">12,9</text>
+<path d="M150.0,180.0 H302.6 A4.0,4.0 0 0 1 306.6,184.0 V186.0 A4.0,4.0 0 0 1 302.6,190.0 H150.0 Z" fill="#257de0"><title>Büyük üniversite · Hill Climbing: 28,7</title></path>
+<text x="311.6" y="185.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">28,7</text>
+<path d="M150.0,192.0 H305.8 A4.0,4.0 0 0 1 309.8,196.0 V198.0 A4.0,4.0 0 0 1 305.8,202.0 H150.0 Z" fill="#f47230"><title>Büyük üniversite · SA (varsayılan): 29,3</title></path>
+<text x="314.8" y="197.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">29,3</text>
+<path d="M150.0,204.0 H314.1 A4.0,4.0 0 0 1 318.1,208.0 V210.0 A4.0,4.0 0 0 1 314.1,214.0 H150.0 Z" fill="#00b894"><title>Büyük üniversite · SA (yayılmış): 30,8</title></path>
+<text x="323.1" y="209.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">30,8</text>
 <text x="138.0" y="245.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">Az derslik</text>
-<path d="M150.0,228.0 H330.4 A4.0,4.0 0 0 1 334.4,232.0 V234.0 A4.0,4.0 0 0 1 330.4,238.0 H150.0 Z" fill="#257de0"><title>Az derslik · Hill Climbing: 16,9</title></path>
-<text x="339.4" y="233.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">16,9</text>
-<path d="M150.0,240.0 H339.1 A4.0,4.0 0 0 1 343.1,244.0 V246.0 A4.0,4.0 0 0 1 339.1,250.0 H150.0 Z" fill="#f47230"><title>Az derslik · SA (varsayılan): 17,7</title></path>
-<text x="348.1" y="245.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">17,7</text>
-<path d="M150.0,252.0 H315.7 A4.0,4.0 0 0 1 319.7,256.0 V258.0 A4.0,4.0 0 0 1 315.7,262.0 H150.0 Z" fill="#00b894"><title>Az derslik · SA (yayılmış): 15,5</title></path>
-<text x="324.7" y="257.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">15,5</text>
+<path d="M150.0,228.0 H381.9 A4.0,4.0 0 0 1 385.9,232.0 V234.0 A4.0,4.0 0 0 1 381.9,238.0 H150.0 Z" fill="#257de0"><title>Az derslik · Hill Climbing: 43,2</title></path>
+<text x="390.9" y="233.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">43,2</text>
+<path d="M150.0,240.0 H394.2 A4.0,4.0 0 0 1 398.2,244.0 V246.0 A4.0,4.0 0 0 1 394.2,250.0 H150.0 Z" fill="#f47230"><title>Az derslik · SA (varsayılan): 45,5</title></path>
+<text x="403.2" y="245.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">45,5</text>
+<path d="M150.0,252.0 H371.1 A4.0,4.0 0 0 1 375.1,256.0 V258.0 A4.0,4.0 0 0 1 371.1,262.0 H150.0 Z" fill="#00b894"><title>Az derslik · SA (yayılmış): 41,2</title></path>
+<text x="380.1" y="257.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">41,2</text>
 <text x="138.0" y="293.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">Az gözetmen</text>
-<path d="M150.0,276.0 H351.1 A4.0,4.0 0 0 1 355.1,280.0 V282.0 A4.0,4.0 0 0 1 351.1,286.0 H150.0 Z" fill="#257de0"><title>Az gözetmen · Hill Climbing: 18,8</title></path>
-<text x="360.1" y="281.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">18,8</text>
-<path d="M150.0,288.0 H364.9 A4.0,4.0 0 0 1 368.9,292.0 V294.0 A4.0,4.0 0 0 1 364.9,298.0 H150.0 Z" fill="#f47230"><title>Az gözetmen · SA (varsayılan): 20,0</title></path>
-<text x="373.9" y="293.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">20,0</text>
-<path d="M150.0,300.0 H349.1 A4.0,4.0 0 0 1 353.1,304.0 V306.0 A4.0,4.0 0 0 1 349.1,310.0 H150.0 Z" fill="#00b894"><title>Az gözetmen · SA (yayılmış): 18,6</title></path>
-<text x="358.1" y="305.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">18,6</text>
+<path d="M150.0,276.0 H387.1 A4.0,4.0 0 0 1 391.1,280.0 V282.0 A4.0,4.0 0 0 1 387.1,286.0 H150.0 Z" fill="#257de0"><title>Az gözetmen · Hill Climbing: 44,2</title></path>
+<text x="396.1" y="281.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">44,2</text>
+<path d="M150.0,288.0 H389.6 A4.0,4.0 0 0 1 393.6,292.0 V294.0 A4.0,4.0 0 0 1 389.6,298.0 H150.0 Z" fill="#f47230"><title>Az gözetmen · SA (varsayılan): 44,6</title></path>
+<text x="398.6" y="293.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">44,6</text>
+<path d="M150.0,300.0 H383.3 A4.0,4.0 0 0 1 387.3,304.0 V306.0 A4.0,4.0 0 0 1 383.3,310.0 H150.0 Z" fill="#00b894"><title>Az gözetmen · SA (yayılmış): 43,5</title></path>
+<text x="392.3" y="305.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">43,5</text>
 <text x="138.0" y="341.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">Cumartesi gerekli</text>
-<path d="M150.0,324.0 H340.5 A4.0,4.0 0 0 1 344.5,328.0 V330.0 A4.0,4.0 0 0 1 340.5,334.0 H150.0 Z" fill="#257de0"><title>Cumartesi gerekli · Hill Climbing: 17,8</title></path>
-<text x="349.5" y="329.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">17,8</text>
-<path d="M150.0,336.0 H353.7 A4.0,4.0 0 0 1 357.7,340.0 V342.0 A4.0,4.0 0 0 1 353.7,346.0 H150.0 Z" fill="#f47230"><title>Cumartesi gerekli · SA (varsayılan): 19,0</title></path>
-<text x="362.7" y="341.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">19,0</text>
-<path d="M150.0,348.0 H343.0 A4.0,4.0 0 0 1 347.0,352.0 V354.0 A4.0,4.0 0 0 1 343.0,358.0 H150.0 Z" fill="#00b894"><title>Cumartesi gerekli · SA (yayılmış): 18,0</title></path>
-<text x="352.0" y="353.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">18,0</text>
+<path d="M150.0,324.0 H378.9 A4.0,4.0 0 0 1 382.9,328.0 V330.0 A4.0,4.0 0 0 1 378.9,334.0 H150.0 Z" fill="#257de0"><title>Cumartesi gerekli · Hill Climbing: 42,7</title></path>
+<text x="387.9" y="329.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">42,7</text>
+<path d="M150.0,336.0 H386.5 A4.0,4.0 0 0 1 390.5,340.0 V342.0 A4.0,4.0 0 0 1 386.5,346.0 H150.0 Z" fill="#f47230"><title>Cumartesi gerekli · SA (varsayılan): 44,0</title></path>
+<text x="395.5" y="341.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">44,0</text>
+<path d="M150.0,348.0 H324.2 A4.0,4.0 0 0 1 328.2,352.0 V354.0 A4.0,4.0 0 0 1 324.2,358.0 H150.0 Z" fill="#00b894"><title>Cumartesi gerekli · SA (yayılmış): 32,6</title></path>
+<text x="333.2" y="353.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">32,6</text>
 <text x="138.0" y="389.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">Kalabalık sınıflar</text>
-<text x="156.0" y="389.0" font-size="11" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">Greedy başarısız — yerel arama başlatılamadı</text>
+<path d="M150.0,372.0 H507.0 A4.0,4.0 0 0 1 511.0,376.0 V378.0 A4.0,4.0 0 0 1 507.0,382.0 H150.0 Z" fill="#257de0"><title>Kalabalık sınıflar · Hill Climbing: 66,1</title></path>
+<text x="516.0" y="377.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">66,1</text>
+<path d="M150.0,384.0 H508.2 A4.0,4.0 0 0 1 512.2,388.0 V390.0 A4.0,4.0 0 0 1 508.2,394.0 H150.0 Z" fill="#f47230"><title>Kalabalık sınıflar · SA (varsayılan): 66,3</title></path>
+<text x="517.2" y="389.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">66,3</text>
+<path d="M150.0,396.0 H487.9 A4.0,4.0 0 0 1 491.9,400.0 V402.0 A4.0,4.0 0 0 1 487.9,406.0 H150.0 Z" fill="#00b894"><title>Kalabalık sınıflar · SA (yayılmış): 62,6</title></path>
+<text x="496.9" y="401.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">62,6</text>
 <text x="138.0" y="437.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">Alttan ders %0</text>
-<path d="M150.0,420.0 H389.2 A4.0,4.0 0 0 1 393.2,424.0 V426.0 A4.0,4.0 0 0 1 389.2,430.0 H150.0 Z" fill="#257de0"><title>Alttan ders %0 · Hill Climbing: 22,3</title></path>
-<text x="398.2" y="425.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">22,3</text>
-<path d="M150.0,432.0 H460.2 A4.0,4.0 0 0 1 464.2,436.0 V438.0 A4.0,4.0 0 0 1 460.2,442.0 H150.0 Z" fill="#f47230"><title>Alttan ders %0 · SA (varsayılan): 28,8</title></path>
-<text x="469.2" y="437.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">28,8</text>
-<path d="M150.0,444.0 H444.9 A4.0,4.0 0 0 1 448.9,448.0 V450.0 A4.0,4.0 0 0 1 444.9,454.0 H150.0 Z" fill="#00b894"><title>Alttan ders %0 · SA (yayılmış): 27,4</title></path>
-<text x="453.9" y="449.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">27,4</text>
+<path d="M150.0,420.0 H468.4 A4.0,4.0 0 0 1 472.4,424.0 V426.0 A4.0,4.0 0 0 1 468.4,430.0 H150.0 Z" fill="#257de0"><title>Alttan ders %0 · Hill Climbing: 59,0</title></path>
+<text x="477.4" y="425.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">59,0</text>
+<path d="M150.0,432.0 H602.7 A4.0,4.0 0 0 1 606.7,436.0 V438.0 A4.0,4.0 0 0 1 602.7,442.0 H150.0 Z" fill="#f47230"><title>Alttan ders %0 · SA (varsayılan): 83,6</title></path>
+<text x="611.7" y="437.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">83,6</text>
+<path d="M150.0,444.0 H596.5 A4.0,4.0 0 0 1 600.5,448.0 V450.0 A4.0,4.0 0 0 1 596.5,454.0 H150.0 Z" fill="#00b894"><title>Alttan ders %0 · SA (yayılmış): 82,5</title></path>
+<text x="605.5" y="449.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">82,5</text>
 <text x="138.0" y="485.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">Alttan ders %40</text>
-<path d="M150.0,468.0 H321.5 A4.0,4.0 0 0 1 325.5,472.0 V474.0 A4.0,4.0 0 0 1 321.5,478.0 H150.0 Z" fill="#257de0"><title>Alttan ders %40 · Hill Climbing: 16,1</title></path>
-<text x="330.5" y="473.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">16,1</text>
-<path d="M150.0,480.0 H332.0 A4.0,4.0 0 0 1 336.0,484.0 V486.0 A4.0,4.0 0 0 1 332.0,490.0 H150.0 Z" fill="#f47230"><title>Alttan ders %40 · SA (varsayılan): 17,0</title></path>
-<text x="341.0" y="485.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">17,0</text>
-<path d="M150.0,492.0 H313.8 A4.0,4.0 0 0 1 317.8,496.0 V498.0 A4.0,4.0 0 0 1 313.8,502.0 H150.0 Z" fill="#00b894"><title>Alttan ders %40 · SA (yayılmış): 15,4</title></path>
-<text x="322.8" y="497.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">15,4</text>
+<path d="M150.0,468.0 H296.9 A4.0,4.0 0 0 1 300.9,472.0 V474.0 A4.0,4.0 0 0 1 296.9,478.0 H150.0 Z" fill="#257de0"><title>Alttan ders %40 · Hill Climbing: 27,6</title></path>
+<text x="305.9" y="473.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">27,6</text>
+<path d="M150.0,480.0 H298.2 A4.0,4.0 0 0 1 302.2,484.0 V486.0 A4.0,4.0 0 0 1 298.2,490.0 H150.0 Z" fill="#f47230"><title>Alttan ders %40 · SA (varsayılan): 27,9</title></path>
+<text x="307.2" y="485.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">27,9</text>
+<path d="M150.0,492.0 H298.0 A4.0,4.0 0 0 1 302.0,496.0 V498.0 A4.0,4.0 0 0 1 298.0,502.0 H150.0 Z" fill="#00b894"><title>Alttan ders %40 · SA (yayılmış): 27,8</title></path>
+<text x="307.0" y="497.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">27,8</text>
 <text x="138.0" y="533.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">Alttan ders %100</text>
-<path d="M150.0,516.0 H278.6 A4.0,4.0 0 0 1 282.6,520.0 V522.0 A4.0,4.0 0 0 1 278.6,526.0 H150.0 Z" fill="#257de0"><title>Alttan ders %100 · Hill Climbing: 12,1</title></path>
-<text x="287.6" y="521.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">12,1</text>
-<path d="M150.0,528.0 H286.2 A4.0,4.0 0 0 1 290.2,532.0 V534.0 A4.0,4.0 0 0 1 286.2,538.0 H150.0 Z" fill="#f47230"><title>Alttan ders %100 · SA (varsayılan): 12,8</title></path>
-<text x="295.2" y="533.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">12,8</text>
-<path d="M150.0,540.0 H280.5 A4.0,4.0 0 0 1 284.5,544.0 V546.0 A4.0,4.0 0 0 1 280.5,550.0 H150.0 Z" fill="#00b894"><title>Alttan ders %100 · SA (yayılmış): 12,3</title></path>
-<text x="289.5" y="545.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">12,3</text>
+<path d="M150.0,516.0 H290.8 A4.0,4.0 0 0 1 294.8,520.0 V522.0 A4.0,4.0 0 0 1 290.8,526.0 H150.0 Z" fill="#257de0"><title>Alttan ders %100 · Hill Climbing: 26,5</title></path>
+<text x="299.8" y="521.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">26,5</text>
+<path d="M150.0,528.0 H290.3 A4.0,4.0 0 0 1 294.3,532.0 V534.0 A4.0,4.0 0 0 1 290.3,538.0 H150.0 Z" fill="#f47230"><title>Alttan ders %100 · SA (varsayılan): 26,4</title></path>
+<text x="299.3" y="533.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">26,4</text>
+<path d="M150.0,540.0 H283.9 A4.0,4.0 0 0 1 287.9,544.0 V546.0 A4.0,4.0 0 0 1 283.9,550.0 H150.0 Z" fill="#00b894"><title>Alttan ders %100 · SA (yayılmış): 25,3</title></path>
+<text x="292.9" y="545.0" font-size="10" fill="#666666" text-anchor="start" font-weight="normal" dominant-baseline="central" style="font-variant-numeric: tabular-nums">25,3</text>
 </svg>

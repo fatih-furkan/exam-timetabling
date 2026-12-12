@@ -42,6 +42,9 @@ def test_hand_computed_schedule_metrics():
     assert metrics["violations"] == 0
     assert metrics["students_with_same_day_exams"] == 1
     assert metrics["max_exams_per_student_day"] == 2
+    # Slots 0 and 2 skip the 11:00 period; Monday 09:00 to Friday is far beyond 24 hours.
+    assert (metrics["back_to_back_pairs"], metrics["students_with_back_to_back"]) == (0, 0)
+    assert metrics["students_with_three_in_24h"] == 0
     # Student 0 gaps: Mon->Mon 0, Mon->Fri 3. Single-exam students have no gaps.
     assert metrics["mean_exam_gap_days"] == 1.5
     # Exam 1 (4 credits) needs 1 day, gets 0; exam 2 (6 credits) needs 2, gets 3.
@@ -57,6 +60,24 @@ def test_hand_computed_schedule_metrics():
     # Student 0: same-day load 2 * 8 (16) + 1 missing day (3) = 19.
     assert metrics["student_penalty_max"] == 19
     assert metrics["student_penalty_mean"] == pytest.approx(19 / 3)
+
+
+@pytest.mark.parametrize(("slots", "pairs", "three_in_24h"), [
+    ((3, 4, 5), 1, True),     # Mon 16:00 -> Tue 09:00 crosses a day; Tue 09:00 -> 11:00 is a pair; 19 h
+    ((0, 1, 2), 2, True),     # three consecutive periods on Monday
+    ((0, 2, 4), 0, True),     # Mon 09:00, Mon 14:00, Tue 09:00: exactly 24 hours counts
+    ((0, 2, 5), 0, False),    # Tue 11:00 is 26 hours after Mon 09:00
+    ((16, 18, 28), 0, False),  # Friday 09:00 and 14:00 sit around the closed 11:00 period
+])
+def test_back_to_back_and_three_in_24_hours(slots, pairs, three_in_24h):
+    university = hand_university()
+    schedule = {course: ExamAssignment(slot, (2,)) for course, slot in zip((0, 1, 2), slots)}
+    schedule[3] = ExamAssignment(20, (2,))
+    metrics = schedule_metrics(university, schedule)
+    assert metrics["violations"] == 0
+    assert metrics["back_to_back_pairs"] == pairs
+    assert metrics["students_with_back_to_back"] == (pairs > 0)
+    assert metrics["students_with_three_in_24h"] == three_in_24h
 
 
 def test_violations_are_counted_not_hidden():
@@ -104,6 +125,10 @@ def test_metrics_agree_with_the_core_penalty(name, seed):
         assert 4 * metrics["students_with_same_day_exams"] <= raw.same_day_credit_load
         assert (metrics["students_missing_preparation"] == 0) == (raw.missing_preparation_days == 0)
         assert metrics["saturday_exams"] == raw.saturday_exams
+        # Back-to-back exams share a day; three exams in 24 hours need at least three exams.
+        assert metrics["students_with_back_to_back"] <= metrics["students_with_same_day_exams"]
+        assert metrics["students_with_back_to_back"] <= metrics["back_to_back_pairs"]
+        assert metrics["students_with_three_in_24h"] <= sum(len(s.course_ids) >= 3 for s in university.students)
         assert metrics["split_exams"] <= metrics["extra_rooms"] <= raw.squared_room_split
         assert (metrics["split_exams"] == 0) == (raw.squared_room_split == 0)
         assert 0 < metrics["capacity_utilization"] <= 1

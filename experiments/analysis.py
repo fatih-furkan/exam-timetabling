@@ -238,6 +238,8 @@ def schedule_table(rows) -> str:
     )
     columns = (
         ("students_with_same_day_exams", "Aynı gün sınavlı öğrenci", 0),
+        ("students_with_back_to_back", "Arka arkaya sınavlı öğrenci", 0),
+        ("students_with_three_in_24h", "24 saatte 3 sınavlı öğrenci", 0),
         ("students_missing_preparation", "Hazırlığı eksik öğrenci", 0),
         ("mean_exam_gap_days", "Ort. sınav aralığı (gün)", 2),
         ("split_exams", "Bölünmüş sınav", 1),
@@ -266,7 +268,8 @@ def headline_table(rows) -> str:
     measured = group_rows(with_schedule_metrics(rows), key=lambda pair: pair[0]["algorithm"])
     header = [
         "Algoritma", "Ceza", "İyileşme %", "Süre (s)", "Reddedilen komşu %", "Yakınsama iter. (medyan)",
-        "Aynı gün sınavlı öğrenci", "Ort. sınav aralığı (gün)", "Bölünmüş sınav",
+        "Aynı gün sınavlı öğrenci", "Arka arkaya sınavlı öğrenci", "24 saatte 3 sınavlı öğrenci",
+        "Ort. sınav aralığı (gün)", "Bölünmüş sınav",
         "Öğrenci cezası ort.", "p95", "maks.",
     ]
     body = []
@@ -284,6 +287,8 @@ def headline_table(rows) -> str:
             fmt(mean(m["rejected_neighbor_ratio"] for m in runs) * 100, 0) if local else "—",
             fmt(median(m["convergence_iteration"] for m in runs), 0) if local else "—",
             fmt(mean(m["students_with_same_day_exams"] for _, m in pairs), 0),
+            fmt(mean(m["students_with_back_to_back"] for _, m in pairs), 0),
+            fmt(mean(m["students_with_three_in_24h"] for _, m in pairs), 0),
             fmt(mean(m["mean_exam_gap_days"] for _, m in pairs), 2),
             fmt(mean(m["split_exams"] for _, m in pairs), 1),
             fmt(mean(m["student_penalty_mean"] for _, m in pairs), 2),
@@ -547,7 +552,9 @@ def weight_label(name: str) -> str:
     variant = asdict(WEIGHT_VARIANTS[name])
     for field, value in asdict(DEFAULT_WEIGHTS).items():
         if variant[field] != value:
-            return f"{WEIGHT_FIELD_LABELS.get(field, field)} {value} → {variant[field]}"
+            def show(number):
+                return fmt(number, 0) if float(number).is_integer() else fmt(number, 1)
+            return f"{WEIGHT_FIELD_LABELS.get(field, field)} {show(value)} → {show(variant[field])}"
     return name
 
 

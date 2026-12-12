@@ -50,6 +50,24 @@ def student_penalty(exams, weights: PenaltyWeights) -> dict:
             "max_per_day": max((len(c) for c in by_day.values()), default=0), "total": total}
 
 
+def student_workload(schedule: Mapping[int, ExamAssignment], exams) -> tuple[int, bool]:
+    """Back-to-back pairs and the "3 exams in 24 hours" rule for one student's sorted exams.
+
+    A back-to-back pair is two exams in consecutive periods of one day: their slot
+    ids differ by one and they share the day, so a closed period (Friday 11:00)
+    breaks the pair. Three exams count as within 24 hours when the third starts at
+    most 24 hours after the first one started.
+    """
+    slots = [schedule[course_id].timeslot_id for _, _, course_id, _ in exams]
+    back_to_back = sum(
+        1 for (day, *_), (next_day, *_), slot, next_slot in zip(exams, exams[1:], slots, slots[1:])
+        if day == next_day and next_slot - slot == 1
+    )
+    hours = [day * 24 + start_hour for day, start_hour, _, _ in exams]
+    three_in_24h = any(later - first <= 24 for first, later in zip(hours, hours[2:]))
+    return back_to_back, three_in_24h
+
+
 def percentile(values, fraction: float) -> float:
     """Nearest-rank percentile; 0 for an empty list."""
     if not values:
@@ -69,12 +87,17 @@ def schedule_metrics(
     ).violations
 
     same_day_students = missing_prep_students = 0
+    back_to_back_pairs = back_to_back_students = three_in_24h_students = 0
     max_exams_per_day = 0
     gaps: list[int] = []
     penalties: list[float] = []
     for _, exams in student_exams(university, schedule):
         result = student_penalty(exams, weights)
         same_day_students += result["load"] > 0
+        pairs, three_in_24h = student_workload(schedule, exams)
+        back_to_back_pairs += pairs
+        back_to_back_students += pairs > 0
+        three_in_24h_students += three_in_24h
         missing_prep_students += result["missing"] > 0
         max_exams_per_day = max(max_exams_per_day, result["max_per_day"])
         gaps.extend(result["gaps"])
@@ -98,6 +121,9 @@ def schedule_metrics(
         "violations": len(violations),
         "students_with_same_day_exams": same_day_students,
         "max_exams_per_student_day": max_exams_per_day,
+        "back_to_back_pairs": back_to_back_pairs,
+        "students_with_back_to_back": back_to_back_students,
+        "students_with_three_in_24h": three_in_24h_students,
         "mean_exam_gap_days": mean(gaps) if gaps else 0.0,
         "students_missing_preparation": missing_prep_students,
         "split_exams": sum(count > 1 for count in room_counts),

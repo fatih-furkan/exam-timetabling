@@ -91,6 +91,7 @@ def test_line_chart_legend_carries_final_values():
 def test_weight_labels_name_the_changed_field():
     assert weight_label("same_day_load_double") == "Aynı gün yükü ağırlığı 1 → 2"
     assert weight_label("preparation_9") == "Hazırlık ağırlığı 3 → 9"
+    assert weight_label("same_day_load_half") == "Aynı gün yükü ağırlığı 1 → 0,5"
     assert weight_label("default") == "default"
 
 
