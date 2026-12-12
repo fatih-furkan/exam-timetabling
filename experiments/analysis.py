@@ -14,10 +14,10 @@ from dataclasses import asdict
 from functools import lru_cache
 from math import comb, floor, log10
 from pathlib import Path
-from statistics import mean, median
+from statistics import mean, median, stdev
 from xml.sax.saxutils import escape
 
-from core import PenaltyWeights, evaluate_schedule, generate_university
+from core import PenaltyWeights, evaluate_schedule, generate_university, validate_schedule
 from experiments.metrics import exam_flexibility, paired_differences, run_metrics, schedule_metrics, win_rate
 from experiments.run import RESULTS_DIR, decode_schedule, load_rows, run_key
 from experiments.scenarios import LOCAL_VARIANTS, SCENARIOS, WEIGHT_VARIANTS
@@ -77,6 +77,15 @@ def fmt(value: float, digits: int = 1) -> str:
 
 def fmt_p(p: float) -> str:
     return "p<0,001" if p < 0.001 else f"p={fmt(p, 3)}"
+
+
+def mean_sd(values, digits: int = 1, scale: float = 1.0) -> str:
+    """``"mean ± sd"`` over runs; the sample standard deviation is 0 for a single value."""
+    values = [value * scale for value in values]
+    if not values:
+        return "—"
+    spread = stdev(values) if len(values) > 1 else 0.0
+    return f"{fmt(mean(values), digits)} ± {fmt(spread, digits)}"
 
 
 def sign_test(differences: list[float]) -> float:
@@ -174,7 +183,7 @@ def scenario_table(rows) -> str:
             fmt(mean(row["courses"] for row in greedy), 0),
             fmt(mean(row["students"] for row in greedy), 0),
             f"{len(solved)}/{len(greedy)}",
-            fmt(mean(row["final_penalty"]["total"] for row in solved), 0) if solved else "—",
+            mean_sd([row["final_penalty"]["total"] for row in solved], 0) if solved else "—",
         ]
         values = improvements.get(scenario, {})
         best = max(values, key=values.get) if values else None
@@ -182,24 +191,115 @@ def scenario_table(rows) -> str:
             if algorithm not in values:
                 cells.append("—")
             else:
-                text = fmt(values[algorithm])
+                runs = [improvement_percent(r) for r in groups[scenario, algorithm] if r["success"]]
+                text = mean_sd(runs)
                 cells.append(f"**{text}**" if algorithm == best else text)
         cells.append(LABELS[best] if best else "arama başarısız")
         body.append(cells)
     return markdown_table(header, body)
 
 
-def runtime_table(rows) -> str:
+def per_algorithm_table(rows, value, digits: int = 1, algorithms=ALGORITHMS) -> str:
+    """Scenarios × algorithms, each cell ``mean ± sd`` of ``value(row)`` over successful runs."""
     groups = group_rows(row for row in rows if row["success"])
-    header = ["Senaryo"] + [f"{LABELS[a]} (s)" for a in ALGORITHMS]
+    header = ["Senaryo"] + [LABELS[a] for a in algorithms]
     body = []
     for scenario in scenario_order(rows):
         cells = [SCENARIO_LABELS.get(scenario, scenario)]
-        for algorithm in ALGORITHMS:
+        for algorithm in algorithms:
             members = groups.get((scenario, algorithm))
-            cells.append(fmt(mean(row["elapsed_seconds"] for row in members), 2) if members else "—")
+            cells.append(mean_sd([value(row) for row in members], digits) if members else "—")
         body.append(cells)
     return markdown_table(header, body)
+
+
+def label_of(group) -> str:
+    if isinstance(group, tuple):
+        return " · ".join(label_of(part) for part in group)
+    return LABELS.get(group) or SCENARIO_LABELS.get(group, str(group))
+
+
+def component_table(rows, key, label) -> str:
+    """Raw penalty components (``mean ± sd``) per group, with the weighted total."""
+    groups = group_rows((row for row in rows if row["success"]), key=key)
+    components = tuple(COMPONENT_LABELS)
+    header = [label] + [COMPONENT_LABELS[c] for c in components] + ["Toplam (ağırlıklı)"]
+    body = [
+        [label_of(group)]
+        + [mean_sd([row["final_penalty"]["raw"][c] for row in members], 0) for c in components]
+        + [mean_sd([row["final_penalty"]["total"] for row in members], 0)]
+        for group, members in groups.items()
+    ]
+    return markdown_table(header, body)
+
+
+def validation_summary(*suites) -> str:
+    """Every successful final schedule re-validated with the core rules."""
+    rows = [row for suite in suites for row in suite]
+    solved = [row for row in rows if row["success"]]
+    violations = 0
+    for row in solved:
+        uni = university(row["scenario"], row["instance_seed"])
+        violations += len(validate_schedule(
+            uni, schedule_of(row), require_complete=True, allowed_timeslot_ids=uni.all_timeslot_ids,
+        ).violations)
+    failed = sorted({(row["scenario"], row["instance_seed"]) for row in rows if not row["success"]})
+    lines = [
+        f"- Koşu: {fmt(len(rows), 0)}, geçerli tam takvim: {fmt(len(solved), 0)} "
+        f"(başarı %{fmt(len(solved) / len(rows) * 100)}).",
+        f"- Son takvimler core doğrulayıcısıyla yeniden kontrol edildi; hard constraint ihlali: {violations}.",
+    ]
+    if failed:
+        lines.append("- Başarısız örnekler (Greedy başlangıç bulamadı, yerel arama başlatılamadı): "
+                     + ", ".join(f"{SCENARIO_LABELS.get(s, s)} / seed {i}" for s, i in failed) + ".")
+    return "\n".join(lines)
+
+
+def problem_size_table(rows) -> str:
+    """Instance size, conflict graph and search space per scenario, plus measured cost per iteration."""
+    header = ["Senaryo", "Sınav E", "Öğrenci", "Kayıt", "Çakışma kenarı", "Graf yoğunluğu %", "Maks. derece",
+              "log10(S^E)", "Move komşu", "Swap komşu", "HC µs/iter.", "Greedy (s)"]
+    groups = group_rows(row for row in rows if row["success"])
+    body = []
+    for scenario in scenario_order(rows):
+        seeds = sorted({row["instance_seed"] for row in rows if row["scenario"] == scenario})
+        unis = [university(scenario, seed) for seed in seeds]
+        slots = len(unis[0].weekday_timeslot_ids)
+        exams = mean(len(u.courses) for u in unis)
+        edges = mean(sum(len(c) for c in u.conflicts_by_course.values()) / 2 for u in unis)
+        hc = groups.get((scenario, "hill_climbing"), [])
+        greedy = groups.get((scenario, "greedy"), [])
+        body.append([
+            SCENARIO_LABELS.get(scenario, scenario),
+            fmt(exams, 0),
+            fmt(mean(len(u.students) for u in unis), 0),
+            fmt(mean(sum(u.student_count_by_course.values()) for u in unis), 0),
+            fmt(edges, 0),
+            fmt(edges / (exams * (exams - 1) / 2) * 100),
+            fmt(mean(max(len(c) for c in u.conflicts_by_course.values()) for u in unis), 0),
+            fmt(exams * log10(slots), 0),
+            fmt(exams * (slots - 1), 0),
+            fmt(exams * (exams - 1) / 2, 0),
+            fmt(mean(r["elapsed_seconds"] / r["solver_options"]["iterations"] * 1e6 for r in hc), 0) if hc else "—",
+            mean_sd([r["elapsed_seconds"] for r in greedy], 2) if greedy else "—",
+        ])
+    return markdown_table(header, body)
+
+
+COMPLEXITY_NOTES = """\
+- **Problem sınıfı:** Derslik ve kapasite kaldırılınca problem, çakışma grafının en fazla S renkle boyanmasına \
+indirgenir (graf boyama, NP-tam). Derslik seçimi her oturumda kutulama (bin packing) benzeri bir alt problem ekler.
+- **Çözüm uzayı:** Yalnızca oturum seçimi S^E aday verir (S = 38 hafta içi oturum). Derslik kombinasyonları bu \
+sayıyı daha da büyütür; tablodaki log10(S^E) bir alt sınırdır.
+- **Greedy:** En kötü durumda O(A · E · S · c_d); A deneme sayısı (en fazla 20 hafta içi, sonra cumartesi), \
+c_d bir oturumda derslik seçeneği üretme maliyetidir.
+- **HC ve SA:** Toplam O(N · c_i). Her iterasyon tek komşu üretir, yalnızca değişen oturumları doğrular ve cezayı \
+yalnızca değişen derslerin kayıt gruplarında yeniden hesaplar; c_i bu yüzden E ile değil, etkilenen öğrenci \
+gruplarıyla büyür. Komşuluk büyüklüğü Move için E·(S−1), Swap için E·(E−1)/2.
+- **Bellek:** Üniversite indeksleri O(kayıt + çakışma kenarı), takvim O(E), geçmiş O(N / h) (h kayıt aralığı).
+- **Sınırlılıklar:** Yerel arama yalnızca Greedy'nin bulduğu geçerli takvimden başlar; Greedy başarısızsa arama \
+yapılamaz. Geçersiz komşular reddedildiği için dar kaynaklarda daha az aday incelenir. SA'nın T0 değeri varsayılan \
+problemde ayarlandı ve küçük problemlerde fazla sıcaktır."""
 
 
 def paired_cell(differences: list[dict]) -> str:
@@ -248,6 +348,7 @@ SCHEDULE_COLUMNS = (
     ("students_missing_preparation", "Hazırlığı eksik öğrenci", 0),
     ("mean_exam_gap_days", "Ort. sınav aralığı (gün)", 2),
     ("split_exams", "Bölünmüş sınav", 1),
+    ("extra_rooms", "İlave derslik", 1),
     ("capacity_utilization", "Koltuk doluluğu %", 1),
     ("invigilator_peak_utilization", "Gözetmen tepe kullanımı %", 0),
     ("saturday_exams", "Cumartesi sınavı", 1),
@@ -300,37 +401,44 @@ def algorithm_table(rows, columns) -> str:
 
 
 def headline_table(rows) -> str:
-    measured = group_rows(with_schedule_metrics(rows), key=lambda pair: pair[0]["algorithm"])
-    header = [
-        "Algoritma", "Ceza", "İyileşme %", "Süre (s)", "Reddedilen komşu %", "Yakınsama iter. (medyan)",
-        "Aynı gün sınavlı öğrenci", "Arka arkaya sınavlı öğrenci", "24 saatte 3 sınavlı öğrenci",
-        "Ort. sınav aralığı (gün)", "Bölünmüş sınav",
-        "Öğrenci cezası ort.", "p95", "maks.",
-    ]
+    """Search outcome per algorithm: penalty, normalised penalty, cost of the search (``mean ± sd``)."""
+    groups = group_rows((row for row in rows if row["success"]), key=lambda row: row["algorithm"])
+    header = ["Algoritma", "Ceza", "Ceza / öğrenci", "Ceza / sınav", "İyileşme %", "Süre (s)",
+              "İncelenen aday", "Reddedilen komşu %", "Yakınsama iter. (medyan)"]
     body = []
     for algorithm in ALGORITHMS:
-        pairs = measured.get(algorithm)
-        if not pairs:
+        members = groups.get(algorithm)
+        if not members:
             continue
-        runs = [run_metrics(row) for row, _ in pairs]
+        runs = [run_metrics(row) for row in members]
         local = algorithm != "greedy"
         body.append([
             LABELS[algorithm],
-            fmt(mean(row["final_penalty"]["total"] for row, _ in pairs), 0),
-            fmt(mean(m["improvement_ratio"] for m in runs) * 100) if local else "—",
-            fmt(mean(row["elapsed_seconds"] for row, _ in pairs), 1),
-            fmt(mean(m["rejected_neighbor_ratio"] for m in runs) * 100, 0) if local else "—",
+            mean_sd([row["final_penalty"]["total"] for row in members], 0),
+            mean_sd([m["penalty_per_student"] for m in runs], 2),
+            mean_sd([m["penalty_per_exam"] for m in runs], 1),
+            mean_sd([m["improvement_ratio"] for m in runs], 1, 100) if local else "—",
+            mean_sd([row["elapsed_seconds"] for row in members], 1),
+            mean_sd([row["evaluated_solutions"] for row in members], 0),
+            mean_sd([m["rejected_neighbor_ratio"] for m in runs], 0, 100) if local else "—",
             fmt(median(m["convergence_iteration"] for m in runs), 0) if local else "—",
-            fmt(mean(m["students_with_same_day_exams"] for _, m in pairs), 0),
-            fmt(mean(m["students_with_back_to_back"] for _, m in pairs), 0),
-            fmt(mean(m["students_with_three_in_24h"] for _, m in pairs), 0),
-            fmt(mean(m["mean_exam_gap_days"] for _, m in pairs), 2),
-            fmt(mean(m["split_exams"] for _, m in pairs), 1),
-            fmt(mean(m["student_penalty_mean"] for _, m in pairs), 2),
-            fmt(mean(m["student_penalty_p95"] for _, m in pairs), 1),
-            fmt(mean(m["student_penalty_max"] for _, m in pairs), 1),
         ])
     return markdown_table(header, body)
+
+
+STUDENT_COLUMNS = (
+    ("students_with_same_day_exams", "Aynı gün sınavlı öğrenci", 0),
+    ("students_with_back_to_back", "Arka arkaya sınavlı öğrenci", 0),
+    ("students_with_three_in_24h", "24 saatte 3 sınavlı öğrenci", 0),
+    ("students_missing_preparation", "Hazırlığı eksik öğrenci", 0),
+    ("mean_exam_gap_days", "Ort. sınav aralığı (gün)", 2),
+    ("split_exams", "Bölünmüş sınav", 1),
+    ("extra_rooms", "İlave derslik", 1),
+    ("capacity_utilization", "Koltuk doluluğu %", 1),
+    ("student_penalty_mean", "Öğrenci cezası ort.", 2),
+    ("student_penalty_p95", "p95", 1),
+    ("student_penalty_max", "maks.", 1),
+)
 
 
 def weight_cases(weight_rows, main_rows) -> list[dict]:
@@ -618,7 +726,11 @@ def build_report(results_dir: Path = RESULTS_DIR, output_dir: Path = REPORT_DIR)
     weights = load_rows(results_dir / "weights.jsonl")
     headline = load_rows(results_dir / "headline.jsonl")
     written: list[Path] = []
-    sections = ["# Deney sonuçları", "", "`python3 -m experiments.analysis` ile üretildi.", ""]
+    sections = ["# Deney sonuçları", "", "`python3 -m experiments.analysis` ile üretildi. Değerler "
+                "`ortalama ± standart sapma` biçimindedir; sapma, örnek (3) × algoritma tohumu (10) koşularını "
+                "birlikte kapsar.", ""]
+    if main or headline or weights:
+        sections += ["## Doğrulama ve başarı", "", validation_summary(main, weights, headline), ""]
 
     def write(name: str, content: str):
         path = output_dir / name
@@ -640,11 +752,25 @@ def build_report(results_dir: Path = RESULTS_DIR, output_dir: Path = REPORT_DIR)
             "aralıklı her sınav çifti 16/8/4/2/1, öğrenci başına (Toronto kıyas ölçüsü). Büyük sınav: "
             "kayıtça en büyük %10. Alternatif slot: diğer sınavlar sabitken sınavın taşınabileceği oturum.",
             "", schedule_table(main, PRACTICE_COLUMNS), "",
-            "### Çalışma süresi", "", runtime_table(main), "",
+            "### Bileşen bazlı ceza (ham değerler)", "",
+            component_table(main, lambda row: (row["scenario"], row["algorithm"]), "Senaryo · algoritma"), "",
+            "### Öğrenci başına normalize ceza", "",
+            per_algorithm_table(main, lambda row: run_metrics(row)["penalty_per_student"], 2), "",
+            "### İncelenen aday çözüm sayısı", "",
+            "Greedy için denenen yerleştirmeler; yerel arama için hard constraint'leri geçip puanlanan komşular.",
+            "", per_algorithm_table(main, lambda row: row["evaluated_solutions"], 0), "",
+            "### Çalışma süresi (s)", "", per_algorithm_table(main, lambda row: row["elapsed_seconds"], 2), "",
+            "## Problem büyüklüğü, çözüm uzayı ve karmaşıklık", "",
+            "Değerler senaryonun 3 örneğinin ortalamasıdır. S = 38 hafta içi oturum. µs/iter.: 50.000 "
+            "iterasyonluk HC koşularında ölçülen ortalama süre.", "", problem_size_table(main), "",
+            COMPLEXITY_NOTES, "",
         ]
         write("improvement_by_scenario.svg", improvement_figure(main))
     if headline:
         sections += ["## Uzun koşu (headline)", "", headline_table(headline), "",
+                     "### Bileşen bazlı ceza (ham değerler)", "",
+                     component_table(headline, lambda row: row["algorithm"], "Algoritma"), "",
+                     "### Öğrenci ve kaynak metrikleri", "", algorithm_table(headline, STUDENT_COLUMNS), "",
                      "### Gerçek hayat metrikleri", "", algorithm_table(headline, PRACTICE_COLUMNS), ""]
         write("convergence.svg", convergence_figure(headline))
     if weights and main:

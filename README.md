@@ -27,6 +27,29 @@ Sekmeler: **Calendrier** (gün × oturum ızgarası, promosyon görünümü, sı
 
 Kenar çubuğundaki parametreler « Lancer » düğmesine basılana kadar çözücüyü çalıştırmaz. Son sonuç oturum boyunca saklanır ve yalnızca açık sekmenin içeriği hazırlanır. Bu davranış için Streamlit 1.55 veya üzeri gerekir. `tests/test_app.py` uygulamayı tarayıcısız olarak çalıştırır. Streamlit kurulu olmadığında bu testler atlanır.
 
+## Deneyler
+
+Karşılaştırmalı deneyler `experiments/` altındadır ve yalnızca standart kütüphaneyi kullanır. Koşular paralel
+çalışır, sonuçlar `experiments/results-credit-load/` altına JSONL olarak yazılır. Yarıda kalan bir koşu aynı komutla
+kaldığı yerden devam eder. Farklı ceza ayarlarıyla üretilmiş sonuçların bulunduğu klasöre yazmak reddedilir.
+
+```sh
+python -m experiments.run --suite quick --workers 4          # ~1 dk, duman testi
+python -m experiments.run --suite main weights headline --workers 12   # 12 çekirdekte ~30 dk
+python -m experiments.analysis                               # ~30 sn
+```
+
+| Suite | İçerik |
+| --- | --- |
+| `main` | 10 senaryo (büyüklük, kaynak yoğunluğu, alttan ders oranı) × 3 örnek × 10 tohum, 50.000 iterasyon |
+| `weights` | Ceza ağırlığı varyantları, aynı örnekler ve tohumlar, 50.000 iterasyon |
+| `headline` | Varsayılan senaryo, 500.000 iterasyon |
+
+Greedy her örnekte bir kez çalışır. Hill Climbing ve iki Simulated Annealing ayarı aynı Greedy başlangıcından
+başlar. Analiz `experiments/report/` altına `tables.md` (ortalama ± standart sapma, eşleştirilmiş işaret testi,
+bileşen bazlı ceza, takvim ve gerçek hayat metrikleri, problem büyüklüğü ve karmaşıklık) ve SVG grafikler üretir.
+Metrik tanımları `experiments/metrics.py` içindedir.
+
 ## Core kullanımı
 
 Arayüzde **Université Galatasaray — automne 2026–2027** senaryosu da seçilebilir.

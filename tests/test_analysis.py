@@ -8,7 +8,7 @@ import pytest
 
 from experiments import analysis
 from experiments.analysis import (
-    bar_chart, bar_path, build_report, fmt, line_chart, nice_ticks, sign_test, weight_label,
+    bar_chart, bar_path, build_report, fmt, line_chart, mean_sd, nice_ticks, sign_test, weight_label,
 )
 from experiments.run import load_rows, run_suite
 from experiments.scenarios import Suite
@@ -24,6 +24,13 @@ SVG = "{http://www.w3.org/2000/svg}"
 ])
 def test_turkish_number_format(value, digits, expected):
     assert fmt(value, digits) == expected
+
+
+def test_mean_and_sample_standard_deviation():
+    assert mean_sd([]) == "—"
+    assert mean_sd([5.0]) == "5,0 ± 0,0"
+    assert mean_sd([2, 4, 4, 4, 5, 5, 7, 9], 2) == "5,00 ± 2,14"   # sample sd = sqrt(32 / 7)
+    assert mean_sd([0.1, 0.3], 0, scale=100) == "20 ± 14"
 
 
 def test_sign_test_exact_values():
@@ -126,3 +133,8 @@ def test_report_builds_from_a_small_suite(tmp_path):
     assert "## Senaryolar (main)" in tables and "## Uzun koşu (headline)" in tables
     # The weight study needs the default/default baseline, which this suite does not run.
     assert "| Küçük üniversite | preparation_9 |" in tables
+    assert "hard constraint ihlali: 0" in tables and " ± " in tables
+    for section in ("## Doğrulama ve başarı", "### Bileşen bazlı ceza (ham değerler)",
+                    "### Öğrenci başına normalize ceza", "### İncelenen aday çözüm sayısı",
+                    "## Problem büyüklüğü, çözüm uzayı ve karmaşıklık", "### Öğrenci ve kaynak metrikleri"):
+        assert section in tables
