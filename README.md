@@ -11,7 +11,7 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-Çekirdek yalnızca Python standart kütüphanesini kullanır. `requirements.txt` test bağımlılığını ve yalnızca arayüzün kullandığı `streamlit`, `plotly` ve `pandas` paketlerini içerir.
+Çekirdek yalnızca Python standart kütüphanesini kullanır. `requirements.txt` test bağımlılığını ve yalnızca arayüzün kullandığı `streamlit`, `plotly`, `pandas`, `numpy`, `networkx` ve `altair` paketlerini içerir.
 
 ## Arayüz
 
@@ -23,7 +23,7 @@ streamlit run app.py
 
 Görsel kimlik ("cahier Seyès" teması) `.streamlit/config.toml` ve `ui/theme.py` içindedir. Fontlar `static/fonts` klasöründen sunulur, demo internetsiz de çalışır.
 
-Sekmeler: **Calendrier** (gün × oturum ızgarası, promosyon görünümü, sınav detayı, CSV), **Graphe de conflits** (bölüm/yıl yerleşimli çakışma grafı, en büyük klik), **Optimisation** (ceza ve sıcaklık eğrileri, ceza kalemleri, anlık görüntülerle tekrar oynatma), **Ressources** (derslik doluluğu, fakülte gözetmen kullanımı, bölünen sınavlar), **Comparaison** (aynı greedy başlangıcından üç algoritma) ve **Règles du problème**. Kenar çubuğundaki hazır senaryolar formu doldurur.
+Sekmeler: **Calendrier** (gün × oturum ızgarası, promosyon görünümü, sınav detayı, CSV), **Graphe de conflits** (bölüm/yıl yerleşimli çakışma grafı, en büyük klik), **Optimisation** (ceza ve sıcaklık eğrileri, ceza kalemleri, anlık görüntülerle tekrar oynatma), **À vous de jouer** (kullanıcı yerel aramanın yerine geçer: sınav taşır, yasak hamlelerin nedenini ve ceza değişimini görür), **Ressources** (derslik doluluğu, fakülte gözetmen kullanımı, bölünen sınavlar), **Comparaison** (aynı greedy başlangıcından üç algoritma) ve **Règles du problème**. Kenar çubuğundaki hazır senaryolar formu doldurur.
 
 Kenar çubuğundaki parametreler « Lancer » düğmesine basılana kadar çözücüyü çalıştırmaz. Son sonuç oturum boyunca saklanır ve yalnızca açık sekmenin içeriği hazırlanır. Bu davranış için Streamlit 1.55 veya üzeri gerekir. `tests/test_app.py` uygulamayı tarayıcısız olarak çalıştırır. Streamlit kurulu olmadığında bu testler atlanır.
 
@@ -94,6 +94,7 @@ assert validate_schedule(
 ).is_valid
 ```
 
+- [Proje özeti: amaçtan son sonuçlara](docs/proje-ozeti.md)
 - [Proje şartnamesi](docs/project-specification.md)
 - [Ortak modeller ve API sözleşmeleri](docs/core-api.md)
 - [Ekip ve modül kuralları](AGENTS.md)

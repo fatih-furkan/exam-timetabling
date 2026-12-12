@@ -131,7 +131,7 @@ Proje kökünde:
 python -m pytest -q
 ```
 
-Son çalıştırma: **97 test geçti** (core testleri 74, algoritma testleri 23).
+Algoritma testleri `tests/test_algorithms.py` ve `tests/test_solver_contract.py` içindedir. Bütün proje testleri aynı komutla çalışır.
 
 Yeni testlerin kapsadığı durumlar:
 
@@ -156,11 +156,11 @@ Varsayılan `UniversityConfig` (144 sınav, 1988 öğrenci), üretim seed'i 42, 
 
 | Algoritma | Süre | Toplam ceza |
 | --- | --- | --- |
-| Greedy | ~0,7 sn | 26112 |
-| Hill Climbing | ~1,3 sn | 26112 → 24573 |
-| Simulated Annealing | ~1,2 sn | 26112 → 24552 |
+| Greedy | ~0,2 sn | 5430 |
+| Hill Climbing | ~0,5 sn | 5430 → 4331 |
+| Simulated Annealing | ~0,5 sn | 5430 → 4996 |
 
-Bu ölçüm tek bir örnek ve tek bir seed üzerindedir. Algoritmaların karşılaştırması için birden fazla seed ile ortalama ve standart sapma raporlanmalıdır. Örnekte cezanın büyük kısmı eksik hazırlık günlerinden gelir.
+Bu ölçüm tek bir örnek ve tek bir seed üzerindedir. Algoritmaların karşılaştırması için birden fazla seed ile ortalama ve standart sapma raporlanmalıdır. Örnekte Greedy cezasının büyük kısmı eksik hazırlık günlerinden (3780) ve aynı gün kredi yükünden (1620) gelir. Güncel çok seed'li sonuçlar [deney tablolarındadır](../experiments/report/tables.md).
 
 ## Deneyler için kılavuz (Kişi 4)
 
@@ -238,6 +238,9 @@ Kaynaklar azaldıkça Greedy geçerli bir takvim bulamayabilir. Bu durumda `succ
 - Gerekçeler için [Simulated Annealing ölçümleri](#simulated-annealing-ölçümleri) bölümüne bakın.
 
 ### Neden 500.000 iterasyon
+
+Aşağıdaki gözlemler önceki ceza modeliyle yapılmıştır. Güncel deneylerde senaryo karşılaştırması (`main`) 50.000, uzun koşu (`headline`) 500.000 iterasyon kullanır.
+
 
 - **50.000'den 500.000'e geçmenin etkisi:** Bütün yerel arama yöntemleri 1100–1250 puan daha iyileşir. Yöntemler arasındaki farklar ise 200 puanın altında kalır.
 - **Yöntemler 500.000'de de durmuyor:** Cezalar hâlâ iyileşmektedir.
@@ -336,7 +339,7 @@ Ağırlıksız bileşenlerin anlamı:
 ### Adil karşılaştırma kuralları
 
 - Karşılaştırılan algoritmalara aynı problem örneğini, aynı başlangıç takvimini, aynı `iterations` değerini, aynı seed listesini ve aynı ağırlıkları verin.
-- `experiments/results/` altındaki arşiv önceki ceza modeline ve 1/2/3 günlük hazırlık eşiklerine aittir. Güncel modelin koşuları varsayılan olarak `experiments/results-credit-load/` altına yazılır.
+- Güncel ceza modelinin koşuları `experiments/results-credit-load/` altına yazılır. Farklı ceza ayarlarıyla üretilmiş sonuçların bulunduğu klasöre yazmak reddedilir.
 - Ortalamayı ve örneklem standart sapmasını (`statistics.stdev`) raporlayın.
 - Başarısız koşuları ceza ortalamasına katmayın. Bunları başarı oranı olarak ayrıca raporlayın.
 - Greedy'nin ilk denemesi deterministiktir. İlk deneme başarılı olursa sonuç algoritma seed'inden etkilenmez. Greedy'nin değişkenliği ancak farklı problem örnekleriyle görülür.
@@ -345,6 +348,8 @@ Ağırlıksız bileşenlerin anlamı:
 ## Simulated Annealing ölçümleri
 
 Bu bölüm Simulated Annealing'in sıcaklık ayarlarının etkisini ölçen dört deneyi ve sonuçlarını özetler.
+
+> **Not:** Bu ölçümler ceza fonksiyonunun önceki bir sürümüyle (aynı gün kredi yükü cezasından önce, 1/2/3 günlük hazırlık eşikleriyle) yapılmıştır. Mutlak ceza değerleri güncel modelle karşılaştırılamaz. Bu bölüm iki SA ayarının seçilme gerekçesini belgeler. Güncel modelde 500.000 iterasyonda yayılmış soğumalı SA, Hill Climbing ve varsayılan SA'dan belirgin biçimde daha iyidir (2.291 ± 528, 2.848 ± 422 ve 2.761 ± 358). Güncel sonuçlar için [deney tablolarına](../experiments/report/tables.md) bakın.
 
 ### Kavramlar
 
