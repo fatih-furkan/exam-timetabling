@@ -18,8 +18,8 @@ from statistics import mean, median
 from xml.sax.saxutils import escape
 
 from core import PenaltyWeights, evaluate_schedule, generate_university
-from experiments.metrics import paired_differences, run_metrics, schedule_metrics, win_rate
-from experiments.run import RESULTS_DIR, decode_schedule, load_rows
+from experiments.metrics import exam_flexibility, paired_differences, run_metrics, schedule_metrics, win_rate
+from experiments.run import RESULTS_DIR, decode_schedule, load_rows, run_key
 from experiments.scenarios import LOCAL_VARIANTS, SCENARIOS, WEIGHT_VARIANTS
 
 REPORT_DIR = Path(__file__).resolve().parent / "report"
@@ -223,29 +223,56 @@ def paired_table(rows) -> str:
     return markdown_table(header, body)
 
 
+_measured: dict = {}
+
+
+def measure(row) -> dict:
+    """Schedule metrics and exam flexibility of a successful row, computed once per run."""
+    key = (row["suite"], *run_key(row))
+    if key not in _measured:
+        uni, schedule = university(row["scenario"], row["instance_seed"]), schedule_of(row)
+        _measured[key] = schedule_metrics(uni, schedule) | exam_flexibility(uni, schedule)
+    return _measured[key]
+
+
 def with_schedule_metrics(rows) -> list[tuple[dict, dict]]:
-    return [
-        (row, schedule_metrics(university(row["scenario"], row["instance_seed"]), schedule_of(row)))
-        for row in rows if row["success"]
-    ]
+    return [(row, measure(row)) for row in rows if row["success"]]
 
 
-def schedule_table(rows) -> str:
+PERCENT_METRICS = {"capacity_utilization", "invigilator_peak_utilization", "large_exams_in_first_week",
+                   "exams_with_alternative"}
+SCHEDULE_COLUMNS = (
+    ("students_with_same_day_exams", "Aynı gün sınavlı öğrenci", 0),
+    ("students_with_back_to_back", "Arka arkaya sınavlı öğrenci", 0),
+    ("students_with_three_in_24h", "24 saatte 3 sınavlı öğrenci", 0),
+    ("students_missing_preparation", "Hazırlığı eksik öğrenci", 0),
+    ("mean_exam_gap_days", "Ort. sınav aralığı (gün)", 2),
+    ("split_exams", "Bölünmüş sınav", 1),
+    ("capacity_utilization", "Koltuk doluluğu %", 1),
+    ("invigilator_peak_utilization", "Gözetmen tepe kullanımı %", 0),
+    ("saturday_exams", "Cumartesi sınavı", 1),
+)
+PRACTICE_COLUMNS = (
+    ("carter_proximity_cost", "Carter yakınlık maliyeti", 2),
+    ("students_with_long_streak", "4+ gün art arda sınavlı öğrenci", 0),
+    ("mean_longest_exam_day_streak", "Ort. en uzun seri (gün)", 2),
+    ("carryover_penalty_mean", "Alttan dersli öğrenci cezası ort.", 1),
+    ("regular_penalty_mean", "Diğer öğrenci cezası ort.", 2),
+    ("large_exams_in_first_week", "Büyük sınavlar 1. haftada %", 0),
+    ("exams_with_alternative", "Alternatif slotu olan sınav %", 0),
+    ("mean_alternative_slots", "Ort. alternatif slot", 1),
+)
+
+
+def metric_mean(pairs, key: str) -> float:
+    return mean(m[key] for _, m in pairs) * (100 if key in PERCENT_METRICS else 1)
+
+
+def schedule_table(rows, columns=SCHEDULE_COLUMNS) -> str:
     """Greedy → SA (varsayılan) schedule metrics per scenario."""
     measured = group_rows(
-        (pair for pair in with_schedule_metrics(r for r in rows if r["algorithm"] in ("greedy", "sa_default"))),
+        with_schedule_metrics(r for r in rows if r["algorithm"] in ("greedy", "sa_default")),
         key=lambda pair: (pair[0]["scenario"], pair[0]["algorithm"]),
-    )
-    columns = (
-        ("students_with_same_day_exams", "Aynı gün sınavlı öğrenci", 0),
-        ("students_with_back_to_back", "Arka arkaya sınavlı öğrenci", 0),
-        ("students_with_three_in_24h", "24 saatte 3 sınavlı öğrenci", 0),
-        ("students_missing_preparation", "Hazırlığı eksik öğrenci", 0),
-        ("mean_exam_gap_days", "Ort. sınav aralığı (gün)", 2),
-        ("split_exams", "Bölünmüş sınav", 1),
-        ("capacity_utilization", "Koltuk doluluğu %", 1),
-        ("invigilator_peak_utilization", "Gözetmen tepe kullanımı %", 0),
-        ("saturday_exams", "Cumartesi sınavı", 1),
     )
     header = ["Senaryo"] + [label for _, label, _ in columns]
     body = []
@@ -254,13 +281,21 @@ def schedule_table(rows) -> str:
         if not greedy or not sa:
             body.append([SCENARIO_LABELS.get(scenario, scenario)] + ["—"] * len(columns))
             continue
-        cells = [SCENARIO_LABELS.get(scenario, scenario)]
-        for key, _, digits in columns:
-            scale = 100 if key.endswith("utilization") else 1
-            before = mean(m[key] for _, m in greedy) * scale
-            after = mean(m[key] for _, m in sa) * scale
-            cells.append(f"{fmt(before, digits)} → {fmt(after, digits)}")
-        body.append(cells)
+        body.append([SCENARIO_LABELS.get(scenario, scenario)] + [
+            f"{fmt(metric_mean(greedy, key), digits)} → {fmt(metric_mean(sa, key), digits)}"
+            for key, _, digits in columns
+        ])
+    return markdown_table(header, body)
+
+
+def algorithm_table(rows, columns) -> str:
+    """One row per algorithm with the mean of each schedule metric."""
+    measured = group_rows(with_schedule_metrics(rows), key=lambda pair: pair[0]["algorithm"])
+    header = ["Algoritma"] + [label for _, label, _ in columns]
+    body = [
+        [LABELS[algorithm]] + [fmt(metric_mean(measured[algorithm], key), digits) for key, _, digits in columns]
+        for algorithm in ALGORITHMS if measured.get(algorithm)
+    ]
     return markdown_table(header, body)
 
 
@@ -600,11 +635,17 @@ def build_report(results_dir: Path = RESULTS_DIR, output_dir: Path = REPORT_DIR)
             "işaret testi. Koşular aynı örnek ve tohumla eşleşir; aynı örneği paylaşan koşular tam "
             "bağımsız değildir.", "", paired_table(main), "",
             "### Takvim metrikleri (Greedy → SA varsayılan)", "", schedule_table(main), "",
+            "### Gerçek hayat metrikleri (Greedy → SA varsayılan)", "",
+            "Objective'de olmayan, gerçek sınav dönemlerinde kullanılan ölçüler. Carter: 1–5 oturum "
+            "aralıklı her sınav çifti 16/8/4/2/1, öğrenci başına (Toronto kıyas ölçüsü). Büyük sınav: "
+            "kayıtça en büyük %10. Alternatif slot: diğer sınavlar sabitken sınavın taşınabileceği oturum.",
+            "", schedule_table(main, PRACTICE_COLUMNS), "",
             "### Çalışma süresi", "", runtime_table(main), "",
         ]
         write("improvement_by_scenario.svg", improvement_figure(main))
     if headline:
-        sections += ["## Uzun koşu (headline)", "", headline_table(headline), ""]
+        sections += ["## Uzun koşu (headline)", "", headline_table(headline), "",
+                     "### Gerçek hayat metrikleri", "", algorithm_table(headline, PRACTICE_COLUMNS), ""]
         write("convergence.svg", convergence_figure(headline))
     if weights and main:
         cases = weight_cases(weights, main)

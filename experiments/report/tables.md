@@ -52,6 +52,23 @@ Hücre: ilk algoritmanın daha iyi / (eşit) / daha kötü olduğu koşu yüzdes
 | Alttan ders %40 | 252 → 222 | 137 → 103 | 76 → 65 | 957 → 690 | 0,90 → 0,91 | 25,7 → 26,7 | 89,9 → 85,5 | 100 → 99 | 0,0 → 0,0 |
 | Alttan ders %100 | 653 → 602 | 353 → 276 | 205 → 220 | 1.488 → 1.237 | 0,74 → 0,74 | 47,7 → 52,8 | 92,0 → 89,5 | 100 → 100 | 0,0 → 0,0 |
 
+### Gerçek hayat metrikleri (Greedy → SA varsayılan)
+
+Objective'de olmayan, gerçek sınav dönemlerinde kullanılan ölçüler. Carter: 1–5 oturum aralıklı her sınav çifti 16/8/4/2/1, öğrenci başına (Toronto kıyas ölçüsü). Büyük sınav: kayıtça en büyük %10. Alternatif slot: diğer sınavlar sabitken sınavın taşınabileceği oturum.
+
+| Senaryo | Carter yakınlık maliyeti | 4+ gün art arda sınavlı öğrenci | Ort. en uzun seri (gün) | Alttan dersli öğrenci cezası ort. | Diğer öğrenci cezası ort. | Büyük sınavlar 1. haftada % | Alternatif slotu olan sınav % | Ort. alternatif slot |
+|---|---|---|---|---|---|---|---|---|
+| Varsayılan | 6,74 → 8,15 | 126 → 206 | 2,53 → 2,51 | 13,6 → 10,1 | 1,67 → 0,65 | 58 → 52 | 100 → 100 | 18,0 → 18,7 |
+| Küçük üniversite | 2,61 → 3,09 | 74 → 21 | 1,96 → 1,75 | 3,6 → 1,2 | 0,00 → 0,00 | 71 → 50 | 100 → 100 | 27,9 → 28,1 |
+| Büyük üniversite | 6,85 → 7,84 | 376 → 337 | 2,45 → 2,40 | 14,5 → 12,4 | 1,53 → 0,79 | 56 → 52 | 100 → 100 | 21,5 → 22,3 |
+| Az derslik | 8,09 → 8,48 | 268 → 195 | 2,75 → 2,59 | 14,4 → 11,2 | 2,40 → 0,89 | 56 → 54 | 100 → 97 | 8,4 → 7,2 |
+| Az gözetmen | 8,21 → 8,23 | 304 → 254 | 2,73 → 2,62 | 14,5 → 11,0 | 2,01 → 0,72 | 60 → 60 | 100 → 99 | 10,4 → 8,5 |
+| Cumartesi gerekli | 7,85 → 8,27 | 170 → 142 | 2,70 → 2,57 | 12,7 → 8,2 | 1,53 → 0,30 | 58 → 48 | 100 → 94 | 7,1 → 7,3 |
+| Kalabalık sınıflar | 9,28 → 6,74 | 343 → 162 | 2,33 → 2,23 | 14,4 → 8,0 | 3,12 → 0,07 | 47 → 53 | 33 → 46 | 1,0 → 0,9 |
+| Alttan ders %0 | 6,66 → 7,31 | 223 → 186 | 2,49 → 2,45 | 0,0 → 0,0 | 1,45 → 0,24 | 64 → 50 | 100 → 100 | 22,9 → 24,7 |
+| Alttan ders %40 | 9,05 → 10,08 | 253 → 296 | 2,67 → 2,68 | 14,2 → 11,4 | 1,63 → 0,68 | 64 → 53 | 100 → 100 | 16,6 → 17,3 |
+| Alttan ders %100 | 16,43 → 16,42 | 581 → 683 | 3,12 → 3,18 | 15,1 → 11,4 | 2,40 → 0,87 | 64 → 54 | 100 → 99 | 10,1 → 9,3 |
+
 ### Çalışma süresi
 
 | Senaryo | Greedy (s) | Hill Climbing (s) | SA (varsayılan) (s) | SA (yayılmış) (s) |
@@ -75,6 +92,15 @@ Hücre: ilk algoritmanın daha iyi / (eşit) / daha kötü olduğu koşu yüzdes
 | Hill Climbing | 2.848 | 48,2 | 91,7 | 48 | 78.500 | 64 | 33 | 20 | 0,98 | 18,2 | 1,53 | 7,3 | 42,9 |
 | SA (varsayılan) | 2.761 | 49,7 | 85,8 | 47 | 94.500 | 62 | 31 | 19 | 0,98 | 15,8 | 1,48 | 7,5 | 40,6 |
 | SA (yayılmış) | 2.291 | 59,2 | 72,1 | 55 | 326.000 | 60 | 28 | 21 | 0,99 | 21,4 | 1,22 | 7,0 | 44,9 |
+
+### Gerçek hayat metrikleri
+
+| Algoritma | Carter yakınlık maliyeti | 4+ gün art arda sınavlı öğrenci | Ort. en uzun seri (gün) | Alttan dersli öğrenci cezası ort. | Diğer öğrenci cezası ort. | Büyük sınavlar 1. haftada % | Alternatif slotu olan sınav % | Ort. alternatif slot |
+|---|---|---|---|---|---|---|---|---|
+| Greedy | 6,74 | 126 | 2,53 | 13,6 | 1,67 | 58 | 100 | 18,0 |
+| Hill Climbing | 7,13 | 236 | 2,49 | 9,4 | 0,54 | 55 | 100 | 18,8 |
+| SA (varsayılan) | 7,63 | 181 | 2,47 | 9,2 | 0,52 | 52 | 100 | 19,0 |
+| SA (yayılmış) | 7,87 | 227 | 2,47 | 8,7 | 0,29 | 50 | 100 | 18,6 |
 
 ## Ağırlık duyarlılığı
 

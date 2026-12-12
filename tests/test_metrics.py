@@ -11,11 +11,11 @@ from core import (
     University, evaluate_schedule, generate_university, make_example,
 )
 from experiments.metrics import (
-    convergence_iteration, paired_differences, percentile, run_metrics, schedule_metrics,
-    student_exams, student_penalty, success_rate, win_rate,
+    carter_cost, convergence_iteration, exam_flexibility, longest_day_streak, paired_differences,
+    percentile, run_metrics, schedule_metrics, student_exams, student_penalty, success_rate, win_rate,
 )
 from instances import STRESS
-from reference import reference_penalty
+from reference import min_rooms_needed, reference_penalty
 
 
 def hand_university():
@@ -57,6 +57,14 @@ def test_hand_computed_schedule_metrics():
     # Faculty 0 uses 2 of 2 invigilators on Friday; faculty 1 uses 2 of 4 on Saturday.
     assert metrics["invigilator_peak_utilization"] == 1.0
     assert metrics["invigilator_mean_utilization"] == pytest.approx((0.5 + 0.5 + 1.0 + 0.5) / 4)
+    # Carter periods 0, 2, 16: only the first pair is within 5 periods (2 apart -> 8).
+    assert metrics["carter_proximity_cost"] == pytest.approx(8 / 3)
+    assert (metrics["longest_exam_day_streak"], metrics["students_with_long_streak"]) == (1, 0)
+    # Every course and student is first year: nobody carries a lower-year course.
+    assert (metrics["carryover_students"], metrics["carryover_penalty_mean"]) == (0, 0.0)
+    assert metrics["regular_penalty_mean"] == pytest.approx(19 / 3)
+    # Top 10 % of four exams is one exam: course 3 (two students), on Saturday of week one.
+    assert metrics["large_exams_in_first_week"] == 1.0
     # Student 0: same-day load 2 * 8 (16) + 1 missing day (3) = 19.
     assert metrics["student_penalty_max"] == 19
     assert metrics["student_penalty_mean"] == pytest.approx(19 / 3)
@@ -78,6 +86,66 @@ def test_back_to_back_and_three_in_24_hours(slots, pairs, three_in_24h):
     assert metrics["back_to_back_pairs"] == pairs
     assert metrics["students_with_back_to_back"] == (pairs > 0)
     assert metrics["students_with_three_in_24h"] == three_in_24h
+
+
+@pytest.mark.parametrize(("periods", "expected"), [
+    ((), 0), ((3,), 0), ((0, 1), 16), ((0, 5), 1), ((0, 6), 0), ((2, 1, 0), 16 + 16 + 8), ((0, 3, 6), 4 + 4 + 0),
+])
+def test_carter_cost_counts_every_pair_within_five_periods(periods, expected):
+    assert carter_cost(periods) == expected
+
+
+@pytest.mark.parametrize(("days", "expected"), [
+    ((), 0), ((3,), 1), ((0, 1, 2, 4), 3), ((5, 7), 1), ((0, 0, 1), 2), ((9, 7, 8, 1), 3),
+])
+def test_longest_day_streak(days, expected):
+    assert longest_day_streak(days) == expected
+
+
+def test_carryover_students_are_split_from_regular_students():
+    base = hand_university()
+    # Student 3 is second year and carries first-year course 0.
+    university = University(base.faculties, base.departments, base.courses,
+                            base.students + (Student(3, 0, 2, (0,)),), base.rooms)
+    schedule = {0: ExamAssignment(0, (2,)), 1: ExamAssignment(2, (0,)), 2: ExamAssignment(16, (0, 1)),
+                3: ExamAssignment(20, (0, 1))}
+    metrics = schedule_metrics(university, schedule)
+    assert metrics["violations"] == 0
+    assert metrics["carryover_students"] == 1
+    assert metrics["carryover_penalty_mean"] == 0.0
+    assert metrics["regular_penalty_mean"] == pytest.approx(19 / 3)
+
+
+def flexibility_oracle(university, schedule, allowed):
+    """Alternative slots per exam: no conflict, and the largest free rooms fit within free invigilators."""
+    counts = []
+    for course_id, assignment in schedule.items():
+        faculty = university.faculty_by_course[course_id]
+        count = 0
+        for slot in allowed:
+            others = [c for c, a in schedule.items() if a.timeslot_id == slot and c != course_id]
+            if slot == assignment.timeslot_id or set(others) & university.conflicts_by_course[course_id]:
+                continue
+            used = {r for c in others for r in schedule[c].room_ids}
+            free = [room.capacity for room in university.rooms if room.id not in used]
+            invigilators = university.faculties_by_id[faculty].invigilator_count - sum(
+                len(schedule[c].room_ids) for c in others if university.faculty_by_course[c] == faculty)
+            needed = min_rooms_needed(free, university.student_count_by_course[course_id])
+            count += needed is not None and needed <= invigilators
+        counts.append(count)
+    return counts
+
+
+@pytest.mark.parametrize("seed", range(2))
+@pytest.mark.parametrize("name", ["small", "fewer_rooms", "scarce_invigilators", "few_small_rooms"])
+def test_exam_flexibility_matches_an_independent_oracle(name, seed):
+    university, schedule = solved(name, seed)
+    saturday = any(university.timeslots_by_id[a.timeslot_id].is_saturday for a in schedule.values())
+    allowed = sorted(university.all_timeslot_ids if saturday else university.weekday_timeslot_ids)
+    counts = flexibility_oracle(university, schedule, allowed)
+    result = exam_flexibility(university, schedule)
+    assert result["mean_alternative_slots"] == pytest.approx(sum(counts) / len(counts))
+    assert result["exams_with_alternative"] == pytest.approx(sum(c > 0 for c in counts) / len(counts))
 
 
 def test_violations_are_counted_not_hidden():
@@ -125,6 +193,13 @@ def test_metrics_agree_with_the_core_penalty(name, seed):
         assert 4 * metrics["students_with_same_day_exams"] <= raw.same_day_credit_load
         assert (metrics["students_missing_preparation"] == 0) == (raw.missing_preparation_days == 0)
         assert metrics["saturday_exams"] == raw.saturday_exams
+        students = len(university.students)
+        regular = students - metrics["carryover_students"]
+        assert (metrics["carryover_penalty_mean"] * metrics["carryover_students"]
+                + metrics["regular_penalty_mean"] * regular) == pytest.approx(metrics["student_penalty_mean"] * students)
+        assert metrics["carter_proximity_cost"] >= 0
+        assert 1 <= metrics["longest_exam_day_streak"] <= 13
+        assert 0 <= metrics["large_exams_in_first_week"] <= 1
         # Back-to-back exams share a day; three exams in 24 hours need at least three exams.
         assert metrics["students_with_back_to_back"] <= metrics["students_with_same_day_exams"]
         assert metrics["students_with_back_to_back"] <= metrics["back_to_back_pairs"]

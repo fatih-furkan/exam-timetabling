@@ -12,6 +12,12 @@ from typing import Iterable, Mapping
 
 from core import ExamAssignment, PenaltyWeights, University, validate_schedule
 
+# Carter et al. (1996) proximity cost: exams 1..5 periods apart cost 16, 8, 4, 2, 1.
+CARTER_WEIGHTS = (16, 8, 4, 2, 1)
+LARGE_EXAM_SHARE = 0.10
+FIRST_WEEK_DAYS = 7
+STREAK_THRESHOLD = 4
+
 # ----------------------------------------------------------------------------- per schedule
 
 
@@ -68,6 +74,27 @@ def student_workload(schedule: Mapping[int, ExamAssignment], exams) -> tuple[int
     return back_to_back, three_in_24h
 
 
+def carter_cost(periods) -> int:
+    """Carter proximity cost of one student's exam periods, over every pair of exams."""
+    ordered = sorted(periods)
+    return sum(
+        CARTER_WEIGHTS[later - first - 1]
+        for i, first in enumerate(ordered) for later in ordered[i + 1:]
+        if later - first <= len(CARTER_WEIGHTS)
+    )
+
+
+def longest_day_streak(days) -> int:
+    """Most consecutive calendar days with at least one exam (Sunday breaks a streak)."""
+    longest = run = 0
+    previous = None
+    for day in sorted(set(days)):
+        run = run + 1 if previous is not None and day == previous + 1 else 1
+        longest = max(longest, run)
+        previous = day
+    return longest
+
+
 def percentile(values, fraction: float) -> float:
     """Nearest-rank percentile; 0 for an empty list."""
     if not values:
@@ -91,7 +118,13 @@ def schedule_metrics(
     max_exams_per_day = 0
     gaps: list[int] = []
     penalties: list[float] = []
-    for _, exams in student_exams(university, schedule):
+    carter_total = 0
+    streaks: list[int] = []
+    carryover_penalties: list[float] = []
+    regular_penalties: list[float] = []
+    # Carter periods count open slots in chronological order, ignoring day boundaries.
+    period = {slot.id: index for index, slot in enumerate(university.timeslots)}
+    for student, exams in student_exams(university, schedule):
         result = student_penalty(exams, weights)
         same_day_students += result["load"] > 0
         pairs, three_in_24h = student_workload(schedule, exams)
@@ -102,6 +135,10 @@ def schedule_metrics(
         max_exams_per_day = max(max_exams_per_day, result["max_per_day"])
         gaps.extend(result["gaps"])
         penalties.append(result["total"])
+        carter_total += carter_cost(period[schedule[course_id].timeslot_id] for _, _, course_id, _ in exams)
+        streaks.append(longest_day_streak(day for day, *_ in exams))
+        carryover = any(university.courses_by_id[c].year < student.year for c in student.course_ids)
+        (carryover_penalties if carryover else regular_penalties).append(result["total"])
 
     seats_needed = seats_assigned = 0
     faculty_rooms: Counter = Counter()
@@ -115,6 +152,9 @@ def schedule_metrics(
         if university.faculties_by_id[faculty].invigilator_count
     ]
     days = {university.timeslots_by_id[a.timeslot_id].day for a in schedule.values()}
+    by_size = sorted(schedule, key=lambda c: (-university.student_count_by_course[c], c))
+    large = by_size[:max(1, ceil(LARGE_EXAM_SHARE * len(by_size)))] if by_size else []
+    large_early = sum(university.timeslots_by_id[schedule[c].timeslot_id].day < FIRST_WEEK_DAYS for c in large)
     room_counts = [len(a.room_ids) for a in schedule.values()]
 
     return {
@@ -138,9 +178,47 @@ def schedule_metrics(
         "last_exam_day": max(days, default=0),
         "invigilator_peak_utilization": max(invigilator_load, default=0.0),
         "invigilator_mean_utilization": mean(invigilator_load) if invigilator_load else 0.0,
+        "carter_proximity_cost": carter_total / len(penalties) if penalties else 0.0,
+        "longest_exam_day_streak": max(streaks, default=0),
+        "mean_longest_exam_day_streak": mean(streaks) if streaks else 0.0,
+        "students_with_long_streak": sum(streak >= STREAK_THRESHOLD for streak in streaks),
+        "carryover_students": len(carryover_penalties),
+        "carryover_penalty_mean": mean(carryover_penalties) if carryover_penalties else 0.0,
+        "regular_penalty_mean": mean(regular_penalties) if regular_penalties else 0.0,
+        "large_exams_in_first_week": large_early / len(large) if large else 0.0,
         "student_penalty_mean": mean(penalties) if penalties else 0.0,
         "student_penalty_p95": percentile(penalties, 0.95),
         "student_penalty_max": max(penalties, default=0.0),
+    }
+
+
+def exam_flexibility(university: University, schedule: Mapping[int, ExamAssignment]) -> dict:
+    """How many exams could move to another slot alone, keeping every other exam fixed.
+
+    A slot is an alternative when the exam fits there with free rooms and
+    invigilators and no student conflict. Candidate slots are the weekdays, plus
+    Saturday when the schedule already uses it, as in the solver. Exams with no
+    alternative make the timetable fragile: losing their slot forces a wider repair.
+    """
+    from algorithms.common import courses_by_slot, is_valid_change, uses_saturday
+    from algorithms.neighbors import move
+
+    allowed = university.all_timeslot_ids if uses_saturday(university, schedule) else university.weekday_timeslot_ids
+    by_slot = courses_by_slot(schedule)
+    alternatives = []
+    for course_id, assignment in schedule.items():
+        conflicts = university.conflicts_by_course[course_id]
+        count = 0
+        for slot in sorted(allowed):
+            if slot == assignment.timeslot_id or conflicts & by_slot.get(slot, set()):
+                continue
+            candidate = move(university, schedule, course_id, slot, by_slot)
+            if candidate is not None and is_valid_change(university, candidate, (course_id,), allowed):
+                count += 1
+        alternatives.append(count)
+    return {
+        "exams_with_alternative": sum(a > 0 for a in alternatives) / len(alternatives) if alternatives else 0.0,
+        "mean_alternative_slots": mean(alternatives) if alternatives else 0.0,
     }
 
 
